@@ -1,6 +1,10 @@
 ---
 fileignoreconfig:
 
-- filename: llm/heretic/config.default.toml
-  checksum: 3f49dfd7aeaf5510c72585b0134910c3d893dab5d355a95177e7bf6ea13628ce
+- filename: .github/workflows/workflow_security_skillshield.yaml
+  checksum: 3b094c57bbd7881bb63e9e3208a37f717ad596b3f2ea3f81f0434d0e78e4947e
+- filename: .github/workflows/testing_workflow_ai_prompt_gito.yaml
+  checksum: 27361204a59bf19bd0ce61e5f0d56aa13fb877396bbd6129272ac85eecb4149f
+- filename: .github/workflows/workflow_security_docker_layer_size.yaml
+  checksum: 6abfb39e222b59e7afe532bff05764c835ea8ddaba127142d7cd5c568b84185a
 version: "1.0"

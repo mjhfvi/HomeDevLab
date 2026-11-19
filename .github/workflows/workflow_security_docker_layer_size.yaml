@@ -1,0 +1,201 @@
+---
+name: Docker Image Layer Size Diff
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: ${{ github.repository }}
+jobs:
+  build-and-compare:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+      pull-requests: write
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+      - name: Log in to GitHub Container Registry
+        if: github.event_name != 'pull_request'
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Install dive (layer analysis tool)
+        run: |
+          DIVE_VERSION=$(curl -s "https://api.github.com/repos/wagoodman/dive/releases/latest" | jq -r '.tag_name')
+          curl -sL "https://github.com/wagoodman/dive/releases/download/${DIVE_VERSION}/dive_${DIVE_VERSION#v}_linux_amd64.tar.gz" \
+            | tar -xz -C /usr/local/bin dive
+          dive --version
+      - name: Install crane (for remote image introspection)
+        run: |
+          curl -sL https://github.com/google/go-containerregistry/releases/latest/download/go-containerregistry_Linux_x86_64.tar.gz \
+            | sudo tar -xz -C /usr/local/bin crane
+          crane version
+      - name: Build new image (tagged as candidate)
+        id: build_new
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          load: true
+          tags: candidate:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Resolve "previous" tag for comparison
+        id: prev
+        run: |
+          # Get the tag to compare against. Change this logic as needed:
+          # - latest from main branch
+          # - previous semver release
+          # - parent PR commit tag
+          PREV_TAG="${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest"
+          echo "tag=${PREV_TAG}" >> "$GITHUB_OUTPUT"
+
+          # Check whether the previous image actually exists (first run scenario)
+          if crane manifest "${PREV_TAG}" >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Previous image ${PREV_TAG} not found — skipping diff."
+          fi
+      - name: Pull previous image
+        if: steps.prev.outputs.exists == 'true'
+        run: |
+          docker pull "${{ steps.prev.outputs.tag }}"
+          docker tag "${{ steps.prev.outputs.tag }}" previous:latest
+      - name: Generate layer report (new image)
+        run: |
+          docker save candidate:latest -o /tmp/candidate.tar
+          dive candidate:latest --ci --json /tmp/dive-new.json || true
+          # Human-readable tree of layers
+          dive candidate:latest --ci --source docker-archive > /tmp/dive-new.txt 2>&1 || true
+      - name: Generate layer report (previous image)
+        if: steps.prev.outputs.exists == 'true'
+        run: |
+          dive previous:latest --ci --json /tmp/dive-prev.json || true
+          dive previous:latest --ci --source docker-archive > /tmp/dive-prev.txt 2>&1 || true
+      - name: Compare layer sizes
+        id: compare
+        if: steps.prev.outputs.exists == 'true'
+        run: |
+          python3 - <<'PY'
+          import json, os
+          def layer_sizes(path):
+              with open(path) as f:
+                  data = json.load(f)
+              # dive JSON: layer list with .Size (bytes) and .Digest (or .Id)
+              out = {}
+              for layer in data.get("layer", []):
+                  # Identifier: prefer digest, fallback to index
+                  key = layer.get("digest") or layer.get("id") or ""
+                  # dive stores size in bytes as "size"
+                  size = layer.get("size", 0)
+                  # Command is helpful for matching layers across builds
+                  cmd = (layer.get("command") or {}).get("createdBy", "")
+                  out[key] = {"size": size, "cmd": cmd}
+              return data, out
+          new_data, new_layers = layer_sizes("/tmp/dive-new.json")
+          prev_data, prev_layers = layer_sizes("/tmp/dive-prev.json")
+          new_total = new_data.get("image", {}).get("sizeBytes", 0)
+          prev_total = prev_data.get("image", {}).get("sizeBytes", 0)
+          total_delta = new_total - prev_total
+          def human(n):
+              sign = "-" if n < 0 else "+"
+              n = abs(n)
+              for unit in ("B", "KB", "MB", "GB", "TB"):
+                  if n < 1024:
+                      return f"{sign}{n:.2f} {unit}"
+                  n /= 1024
+              return f"{sign}{n:.2f} PB"
+          lines = []
+          lines.append("## 🐳 Docker Image Layer Size Comparison\n")
+          lines.append(f"**Previous:** `${{ steps.prev.outputs.tag }}`  \n")
+          lines.append(f"**Current:**  `candidate:latest`\n")
+          lines.append("")
+          lines.append("| Metric | Previous | Current | Δ |")
+          lines.append("|---|---:|---:|---:|")
+          lines.append(f"| Total image size | {prev_total/1024/1024:.2f} MB | "
+                       f"{new_total/1024/1024:.2f} MB | "
+                       f"**{human(total_delta)}** |")
+          lines.append("")
+          lines.append("### Layer-by-layer (current image)\n")
+          lines.append("| # | Layer command (truncated) | Size |")
+          lines.append("|---:|---|---:|")
+          for i, layer in enumerate(new_data.get("layer", []), 1):
+              cmd = (layer.get("command") or {}).get("createdBy", "")[:70]
+              size = layer.get("size", 0) / 1024 / 1024
+              lines.append(f"| {i} | `{cmd}` | {size:.2f} MB |")
+
+          # Full layer size diff report (new vs previous by matching createdBy)
+          lines.append("\n### Layer size delta (matched by command)\n")
+          lines.append("| Command | Previous | Current | Δ |")
+          lines.append("|---|---:|---:|---:|")
+          prev_by_cmd = {}
+          for l in prev_data.get("layer", []):
+              cmd = (l.get("command") or {}).get("createdBy", "")
+              prev_by_cmd[cmd] = prev_by_cmd.get(cmd, 0) + l.get("size", 0)
+          new_by_cmd = {}
+          for l in new_data.get("layer", []):
+              cmd = (l.get("command") or {}).get("createdBy", "")
+              new_by_cmd[cmd] = new_by_cmd.get(cmd, 0) + l.get("size", 0)
+          all_cmds = set(prev_by_cmd) | set(new_by_cmd)
+          for cmd in sorted(all_cmds, key=lambda c: -abs(new_by_cmd.get(c,0) - prev_by_cmd.get(c,0))):
+              p = prev_by_cmd.get(cmd, 0)
+              c = new_by_cmd.get(cmd, 0)
+              d = c - p
+              if p == 0:
+                  mark = "🆕"
+              elif c == 0:
+                  mark = "🗑️"
+              elif d > 0:
+                  mark = "🔺"
+              elif d < 0:
+                  mark = "🔻"
+              else:
+                  mark = "➖"
+              short = cmd[:60] + ("…" if len(cmd) > 60 else "")
+              lines.append(f"| {mark} `{short}` | {p/1024/1024:.2f} MB | "
+                           f"{c/1024/1024:.2f} MB | **{human(d)}** |")
+          report = "\n".join(lines)
+          with open("/tmp/report.md", "w") as f:
+              f.write(report)
+          print(report)
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
+              f.write(report)
+
+          # Fail if image grew beyond threshold (optional gate)
+          THRESHOLD_MB = 50
+          if total_delta > THRESHOLD_MB * 1024 * 1024:
+              print(f"::error::Image grew by more than {THRESHOLD_MB} MB")
+              raise SystemExit(1)
+          PY
+      - name: Output layer trees as artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: layer-reports
+          path: |
+            /tmp/dive-new.txt
+            /tmp/dive-new.json
+            /tmp/dive-prev.txt
+            /tmp/dive-prev.json
+            /tmp/report.md
+          if-no-files-found: warn
+      - name: Comment PR with size diff
+        if: github.event_name == 'pull_request' && steps.prev.outputs.exists == 'true'
+        uses: marocchino/sticky-pull-request-comment@v2
+        with:
+          header: docker-layer-size
+          path: /tmp/report.md
+      - name: Push candidate as latest (main branch only)
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        run: |-
+          docker tag candidate:latest ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
+          docker push ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest

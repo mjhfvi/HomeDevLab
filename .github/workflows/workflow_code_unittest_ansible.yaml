@@ -1,0 +1,29 @@
+---
+name: Ansible Unit Tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  unit-tests:
+    name: Unit Tests (Ansible ${{ matrix.ansible-core }} / Python ${{ matrix.python }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        ansible-core: ['2.16', '2.17', devel]
+        python: ['3.10', '3.11', '3.12']
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          # ansible-test requires the collection to be in an ansible_collections/<namespace>/<name> directory structure
+          path: ansible_collections/my_namespace/my_collection
+      - name: Run ansible-test units
+        uses: ansible-community/ansible-test-gh-action@release/v1
+        with:
+          testing-type: units
+          ansible-core-version: ${{ matrix.ansible-core }}
+          target-python-version: ${{ matrix.python }}
+          # Optional: enable code coverage
+          coverage: auto
