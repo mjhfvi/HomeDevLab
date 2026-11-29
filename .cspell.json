@@ -37,6 +37,7 @@
     "promptfoo",
     "pycache",
     "PYTHONDONTWRITEBYTECODE",
+    "qbittorrent",
     "radarr",
     "redisinsight",
     "seerr",

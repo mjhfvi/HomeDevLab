@@ -1,2340 +1,372 @@
-# yaml-language-server: $schema=./values.schema.json
-# -- Global values
-global:
-  # -- Set additional global labels
-  labels: {}
-  # -- Set additional global annotations
-  annotations: {}
-  # -- Set a global namespace
-  # TODO: Currently some objects do not support this
-  namespace: ""
-  # -- Drop keys with an empty (null or "") value from container env and args,
-  # and from secret and configmap data. Can be overruled per container, secret and configmap.
-  dropEmptyKeys: false
-  diagnosticMode:
-    enabled: false
-  fallbackDefaults:
-    # -- Define a storageClassName that will be used for all PVCs
-    # Can be overruled per PVC
-    storageClass:
-    # -- Default probe type
-    probeType: http
-    # -- Default Service Protocol
-    serviceProtocol: tcp
-    # -- Default Service Type
-    serviceType: ClusterIP
-    # -- Default persistence type
-    persistenceType: pvc
-    # -- Default Retain PVC
-    pvcRetain: false
-    # -- Default PVC Size
-    pvcSize: 100Gi
-    # -- Default VCT Size
-    vctSize: 100Gi
-    # -- Default PVC Access Modes
+replicaCount: 1
+
+# Container image. The default tag is pinned instead of using latest so chart
+# installs are repeatable.
+image:
+  repository: lscr.io/linuxserver/prowlarr
+  tag: "3.0.2"
+  pullPolicy: IfNotPresent
+
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+
+podAnnotations: {}
+podLabels: {}
+podSecurityContext: {}
+securityContext: {}
+
+# LinuxServer.io images use PUID/PGID to choose the user that owns app files.
+# Match these to the permissions on your config volume.
+# New server settings are opt-in: list your external/service DNS names and only
+# the ingress proxy CIDRs you control. Do not trust every address.
+# PROWLARR__SERVER__ALLOWEDHOSTS: "prowlarr.example.com,prowlarr,prowlarr.default.svc.cluster.local"
+# PROWLARR__SERVER__TRUSTEDNETWORKS: "192.0.2.0/24"
+env:
+  PUID: "3000"
+  PGID: "3000"
+  TZ: Asia/Kolkata
+
+# Load credentials from existing Secrets or shared ConfigMaps. Explicit env wins.
+
+  # Optional runtime configuration. Every item below is commented and has no chart
+  # default. Leave unset to retain the app/config-file setting. Values are strings.
+  # Full purpose, upstream defaults, precedence and sources: CONFIGURATION.md.
+  # Mask applied to newly created files Upstream default: 022.
+  # UMASK: "022"
+  # App identity and UI: InstanceName Upstream default: Prowlarr.
+  # PROWLARR__APP__INSTANCENAME: "Prowlarr"
+  # App identity and UI: Theme Upstream default: auto.
+  # PROWLARR__APP__THEME: "auto"
+  # App identity and UI: LaunchBrowser Upstream default: true.
+  # PROWLARR__APP__LAUNCHBROWSER: "true"
+  # Authentication: ApiKey Upstream default: generated/persisted.
+  # Secret value: supply using envFrom or a mounted Secret, not plaintext values.
+  # PROWLARR__AUTH__APIKEY: ""
+  # Authentication: Enabled Upstream default: false.
+  # PROWLARR__AUTH__ENABLED: "false"
+  # Authentication: Method Upstream default: None (first-run setup required).
+  # PROWLARR__AUTH__METHOD: "Forms"
+  # Authentication: Required Upstream default: Enabled.
+  # PROWLARR__AUTH__REQUIRED: "Enabled"
+  # Authentication: TrustCgnatIpAddresses Upstream default: false.
+  # PROWLARR__AUTH__TRUSTCGNATIPADDRESSES: "false"
+  # Logging: Level Upstream default: debug.
+  # PROWLARR__LOG__LEVEL: "debug"
+  # Logging: FilterSentryEvents Upstream default: true.
+  # PROWLARR__LOG__FILTERSENTRYEVENTS: "true"
+  # Logging: Rotate Upstream default: 50.
+  # PROWLARR__LOG__ROTATE: "50"
+  # Logging: SizeLimit Upstream default: 1.
+  # PROWLARR__LOG__SIZELIMIT: "1"
+  # Logging: Sql Upstream default: false.
+  # PROWLARR__LOG__SQL: "false"
+  # Logging: ConsoleLevel Upstream default: empty.
+  # PROWLARR__LOG__CONSOLELEVEL: ""
+  # Logging: ConsoleFormat Upstream default: Standard.
+  # PROWLARR__LOG__CONSOLEFORMAT: "Standard"
+  # Logging: AnalyticsEnabled Upstream default: true.
+  # PROWLARR__LOG__ANALYTICSENABLED: "true"
+  # Logging: SyslogServer Upstream default: empty.
+  # PROWLARR__LOG__SYSLOGSERVER: ""
+  # Logging: SyslogPort Upstream default: 514.
+  # PROWLARR__LOG__SYSLOGPORT: "514"
+  # Logging: SyslogLevel Upstream default: inherits Log.Level.
+  # PROWLARR__LOG__SYSLOGLEVEL: ""
+  # Logging: DbEnabled Upstream default: true.
+  # PROWLARR__LOG__DBENABLED: "true"
+  # External PostgreSQL: Host Upstream default: empty (SQLite).
+  # PROWLARR__POSTGRES__HOST: "postgresql.database.svc"
+  # External PostgreSQL: Port Upstream default: 5432.
+  # PROWLARR__POSTGRES__PORT: "5432"
+  # External PostgreSQL: User Upstream default: empty.
+  # PROWLARR__POSTGRES__USER: ""
+  # External PostgreSQL: Password Upstream default: empty.
+  # Secret value: supply using envFrom or a mounted Secret, not plaintext values.
+  # PROWLARR__POSTGRES__PASSWORD: ""
+  # External PostgreSQL: MainDb Upstream default: prowlarr-main.
+  # PROWLARR__POSTGRES__MAINDB: "prowlarr-main"
+  # External PostgreSQL: LogDb Upstream default: prowlarr-log.
+  # PROWLARR__POSTGRES__LOGDB: "prowlarr-log"
+  # External PostgreSQL: MainDbConnectionString Upstream default: empty.
+  # Secret value: supply using envFrom or a mounted Secret, not plaintext values.
+  # PROWLARR__POSTGRES__MAINDBCONNECTIONSTRING: ""
+  # External PostgreSQL: LogDbConnectionString Upstream default: empty.
+  # Secret value: supply using envFrom or a mounted Secret, not plaintext values.
+  # PROWLARR__POSTGRES__LOGDBCONNECTIONSTRING: ""
+  # Listener/proxy/TLS: UrlBase Upstream default: empty.
+  # PROWLARR__SERVER__URLBASE: ""
+  # Listener/proxy/TLS: BindAddress Upstream default: *.
+  # PROWLARR__SERVER__BINDADDRESS: "*"
+  # Listener/proxy/TLS: AllowedHosts Upstream default: empty (any host).
+  # PROWLARR__SERVER__ALLOWEDHOSTS: "prowlarr.example.com"
+  # Listener/proxy/TLS: Port Upstream default: 9696.
+  # PROWLARR__SERVER__PORT: "9696"
+  # Listener/proxy/TLS: EnableSsl Upstream default: false.
+  # PROWLARR__SERVER__ENABLESSL: "false"
+  # Listener/proxy/TLS: SslPort Upstream default: 6969.
+  # PROWLARR__SERVER__SSLPORT: "6969"
+  # Listener/proxy/TLS: SslCertPath Upstream default: empty.
+  # PROWLARR__SERVER__SSLCERTPATH: ""
+  # Listener/proxy/TLS: SslCertPassword Upstream default: empty.
+  # Secret value: supply using envFrom or a mounted Secret, not plaintext values.
+  # PROWLARR__SERVER__SSLCERTPASSWORD: ""
+  # Listener/proxy/TLS: TrustedNetworks Upstream default: empty (loopback only).
+  # PROWLARR__SERVER__TRUSTEDNETWORKS: "192.0.2.0/24"
+  # Binary updater (keep image-managed): Mechanism Upstream default: BuiltIn.
+  # PROWLARR__UPDATE__MECHANISM: "BuiltIn"
+  # Binary updater (keep image-managed): Automatically Upstream default: false on Linux.
+  # PROWLARR__UPDATE__AUTOMATICALLY: "false"
+  # Binary updater (keep image-managed): ScriptPath Upstream default: empty.
+  # PROWLARR__UPDATE__SCRIPTPATH: ""
+  # Binary updater (keep image-managed): Branch Upstream default: master.
+  # PROWLARR__UPDATE__BRANCH: "master"
+
+  # Optional LinuxServer image extensions; use trusted mods only (executes code).
+  # DOCKER_MODS: ""
+
+envFrom: []
+
+# Main HTTP service for the Prowlarr web UI/API.
+service:
+  type: ClusterIP
+  port: 9696
+  targetPort: 9696
+  portName: http
+  extraPorts: []
+
+extraContainerPorts: []
+
+# Persistent application configuration. This stores Prowlarr's database and
+# settings; indexer/downloaded media does not live here.
+persistence:
+  config:
+    enabled: true
+    mountPath: /config
+    existingClaim: ""
     accessModes:
       - ReadWriteOnce
-    # -- Keep [strategy: RollingUpdate] on a single replica Deployment with ReadWriteOnce volumes
-    # Can be overruled per workload. Updates can get stuck, and two pods use the same data during an update
-    allowRollingUpdateWithRWO: false
-    # -- Default VCT Access Modes
-    vctAccessModes:
-      - ReadWriteOnce
-    # -- Default probe timeouts
-    probeTimeouts:
-      liveness:
-        initialDelaySeconds: 12
-        periodSeconds: 15
-        timeoutSeconds: 5
-        failureThreshold: 5
-        successThreshold: 1
-      readiness:
-        initialDelaySeconds: 10
-        periodSeconds: 12
-        timeoutSeconds: 5
-        failureThreshold: 4
-        successThreshold: 2
-      startup:
-        initialDelaySeconds: 10
-        periodSeconds: 5
-        timeoutSeconds: 3
-        failureThreshold: 60
-        successThreshold: 1
-    # -- Define a postgresql version for CNPG
-    # will be used for all CNPG objects
-    # Can be overruled per CNPG objects
+    size: 5Gi
+    storageClassName: ""
 
-    # -- Define a topologyKey for default topologySpreadConstraints
-    # Will be used when defaultSpread: true
-    topologyKey: kubernetes.io/hostname
-    # -- Port of the listeners created for route TLS. Can be overruled per route with listenerPort
-    # Traefik needs the port of its entrypoint here, which is not always the port it is exposed on
-    routeListenerPort: 443
-    cnpg:
-      pgVersion: 18
-      skipEmptyWalArchiveCheck: true
-  traefik:
-    commonMiddlewares:
-      - name: tc-basic-secure-headers
-  # -- Minimum nodePort value
-  minNodePort: 9000
-  # -- Enable to stop most pods and containers including cnpg
-  # does not include stand-alone pods
-  stopAll: false
-
-# -- Explicitly set a namespace for this chart only
-namespace: ""
-
-image:
-  repository: oci.trueforge.org/containerforge/whoami
-  pullPolicy: IfNotPresent
-  tag: "1.12.0@sha256:9ed5d0de8d00aeb16d2788a533da2b0739799592977f72e63c49bfee9459b2d7"
-
-ubuntuImage:
-  repository: oci.trueforge.org/containerforge/ubuntu
-  tag: "26.4@sha256:19cb2ceefb7364eed299290b4f4270d50a2eaa9393b0002b267f5b4f13926454"
-  pullPolicy: IfNotPresent
-
-chartContext:
-  appUrl: ""
-  podCIDR: ""
-  svcCIDR: ""
-
-# -- Security Context
-securityContext:
-  # -- Container security context for all containers
-  # Can be overruled per container
-  container:
-    runAsUser: 568
-    runAsGroup: 568
-    readOnlyRootFilesystem: true
-    allowPrivilegeEscalation: false
-    privileged: false
-    seccompProfile:
-      type: RuntimeDefault
-    capabilities:
-      add: []
-      drop:
-        - ALL
-      # When set to false, it will automatically
-      # add CHOWN, SETUID, SETGID, FOWNER, DAC_OVERRIDE
-      # capabilities ONLY when container runs as ROOT
-      disableS6Caps: false
-    # -- PUID for all containers
-    # Can be overruled per container
-    PUID: 568
-    # -- UMASK for all containers
-    # Can be overruled per container
-    UMASK: "0022"
-  # -- Pod security context for all pods
-  # Can be overruled per pod
-  pod:
-    fsGroup: 568
-    fsGroupChangePolicy: OnRootMismatch
-    supplementalGroups: []
-    sysctls: []
-
-# -- Resources
-# Can be overruled per container
-resources:
-  limits:
-    cpu: 1500m
-    memory: 2400Mi
-  requests:
-    cpu: 75m
-    memory: 200Mi
-
-containerOptions:
-  NVIDIA_CAPS:
-    - all
-
-# -- Options for all pods
-# Can be overruled per pod
-podOptions:
-  enableServiceLinks: false
-  hostNetwork: false
-  hostPID: false
-  hostIPC: false
-  # If this key exists, takes precedence over the automated calculation
-  # hostUsers: false
-  shareProcessNamespace: false
-  affinity: {}
-  dnsPolicy: ClusterFirst
-  dnsConfig:
-    options:
-      - name: ndots
-        value: "1"
-  hostAliases: []
-  nodeSelector:
-    kubernetes.io/arch: "amd64"
-  # -- Used to enforce a good spread for Deployments and StatefulSets by default
-  defaultSpread: true
-  defaultAffinity: true
-  topologySpreadConstraints: []
-  tolerations: []
-  schedulerName: ""
-  priorityClassName: ""
-  runtimeClassName: ""
-  automountServiceAccountToken: false
-  terminationGracePeriodSeconds: 60
-
-# -- (docs/workload/README.md)
-workload:
-  main:
-    enabled: true
-    primary: true
-    type: Deployment
-    # -- Additional labels used by this workload's pod selector
-    extraSelectorLabels: {}
-    dbWait: true
-    podSpec:
-      containers:
-        main:
-          enabled: true
-          primary: true
-          imageSelector: image
-          probes:
-            liveness:
-              enabled: true
-              type: "{{ .Values.service.main.ports.main.protocol }}"
-              port: "{{ $.Values.service.main.ports.main.targetPort | default .Values.service.main.ports.main.port }}"
-            readiness:
-              enabled: true
-              type: "{{ .Values.service.main.ports.main.protocol }}"
-              port: "{{ $.Values.service.main.ports.main.targetPort | default .Values.service.main.ports.main.port }}"
-            startup:
-              enabled: true
-              type: "{{ .Values.service.main.ports.main.protocol }}"
-              port: "{{ $.Values.service.main.ports.main.targetPort | default .Values.service.main.ports.main.port }}"
-
-# -- Timezone used everywhere applicable
-TZ: UTC
-
-# -- Diagnostic Mode
-diagnosticMode:
+# Generic media mount support. Prowlarr normally does not need media storage,
+# so this is disabled by default.
+media:
   enabled: false
+  existingClaim: ""
+  mountPath: /vault
+  readOnly: false
+  mounts: []
 
-# -- Vertical pod autoscaler
-vpa:
-  main:
-    enabled: false
-    targetSelector: []
-    # updatePolicy:
-    #   updateMode: auto
-    resourcePolicy:
-      containerPolicies:
-        - containerName: "*"
-          minAllowed:
-            cpu: 50m
-            memory: 50Mi
-          maxAllowed:
-            cpu: 8000m
-            memory: 20Gi
-          controlledResources: ["cpu", "memory"]
-
-# -- Horizontal pod autoscaler
-hpa:
-  main:
-    enabled: false
-    targetSelector: []
-    # minReplicas: 1
-    # maxReplicas: 3
-
-    # metrics:                 # Optional, list of metric specs
-    #   - type: Resource       # Can be Resource, Pods, Object, External, or ContainerResource
-    #     resource:
-    #       name: cpu
-    #       target:
-    #         type: Utilization        # Or Value / AverageValue
-    #         averageUtilization: 50
-
-    #   - type: Resource
-    #     resource:
-    #       name: memory
-    #       target:
-    #         type: AverageValue
-    #         averageValue: 500Mi
-
-    # behavior:                # Optional: controls scaling behavior
-    #   scaleUp:
-    #     stabilizationWindowSeconds: 0
-    #     policies:
-    #       - type: Percent
-    #         value: 100
-    #         periodSeconds: 15
-    #   scaleDown:
-    #     stabilizationWindowSeconds: 300
-    #     policies:
-    #       - type: Pods
-    #         value: 4
-    #         periodSeconds: 60
-
-# -- (docs/service/README.md)
-service:
-  main:
-    ##  Integration stuff
-    # integration:
-    #   metallb:
-    #     enabled: false
-    ## Optional to set shared key manually, otherwise set to namespace
-    #     sharedKey: ""
-    #
-    #   cilium:
-    #     enabled: false
-    ## Optional to set shared key manually, otherwise ignored (namespace sharing)
-    #     sharedKey: ""
-    #
-    #   traefik:
-    #     enabled: false
-    ## Optional - ensures `serversscheme: https` annotation is set
-    #     forceTLS: false
-    ## Optional to make Traefik skip TLS verification when taling to an HTTPS
-    ## backend service
-    #     insecureSkipVerify: false
-    ## Optional to specify the hostname to use when talking to a backend service
-    #     serverName: ""
-    ## Optional - K8s secrets containing CA certs to use when performing TLS
-    ## verification when taling to a backend service
-    #     rootCAs:
-    #       - secretRef: # OR configMapRef
-    #           name: root-ca-secret
-    #           expandObjectName: true
-    enabled: true
-    primary: true
-    ports:
-      main:
-        enabled: true
-        primary: true
-        protocol: http
-
-credentials:
-  {}
-  # mys3:
-  #   type: s3
-  #   url: ""
-  #   ## Provide a custom certificate authority in cases where the URL endpoint
-  #   ## uses a self-signed certificate
-  #   customCA: ""
-  #   customCASecretRef:
-  #     name: my-secret
-  #     key: ca.crt
-  #     # expandObjectName: false # default true
-  #   path: ""
-  #   bucket: ""
-  #   accessKey: ""
-  #   secretKey: ""
-  #   ## Is used in cases where things are encrypted by a backup utility
-  #   encrKey: ""
-  #   ## Is used in cases where the region cannot be determined from the URL. If
-  #   ## a backup/restore is failing, try setting the region manually using this field
-  #   region: ""
-
-ingressMiddlewares:
-  traefik:
-    tc-basic-secure-headers:
-      enabled: false
-      type: headers
-      data:
-        accessControlAllowMethods:
-          - GET
-          - OPTIONS
-          - HEAD
-          - PUT
-        accessControlMaxAge: 100
-        stsSeconds: 63072000
-        forceSTSHeader: true
-        contentTypeNosniff: true
-        browserXssFilter: true
-        referrerPolicy: same-origin
-        customRequestHeaders:
-          X-Forwarded-Proto: "https"
-#    basic-auth:
-#      enabled: true
-#      type: basicAuth
-#      data:
-#        # middleware specific data ie
-#        users:
-#          - username: user1
-#            password: password1
-#    some-other-middleware:
-#      enabled: true
-#      type: someOtherMiddleware
-#      data:
-#        # middleware specific data ie
-#        someOtherMiddlewareData: someOtherMiddlewareData
-
-# -- (docs/persistence/README.md)
-persistence:
-  shared:
-    enabled: true
-    type: emptyDir
-    mountPath: /shared
-    targetSelectAll: true
-  varlogs:
-    enabled: true
-    type: emptyDir
-    mountPath: /var/logs
-    medium: Memory
-    targetSelectAll: true
-  varrun:
-    enabled: true
-    type: emptyDir
-    mountPath: /var/run
-    medium: Memory
-    targetSelectAll: true
-  tmp:
-    enabled: true
-    type: emptyDir
-    mountPath: /tmp
-    medium: Memory
-    targetSelectAll: true
-  devshm:
-    enabled: true
-    type: emptyDir
-    mountPath: /dev/shm
-    medium: Memory
-    targetSelectAll: true
-  crontab:
-    enabled: false
-    type: emptyDir
-    mountPath: /var/spool/cron/crontabs/
-    medium: Memory
-    targetSelectAll: true
-#  backupexample:
-#    ## the default backup path, is the credential path suffixed by the releasename, volsync and both the pvc and volsync names
-#    enabled: true
-#    type: pvc
-#    mountPath: /backedup
-#    targetSelectAll: true
-#    volsync:
-#      - name: mybackup
-#        ## TODO: other options
-#        type: restic
-#        credentials: mys3
-#        dest:
-#          enabled: true
-#        src:
-#          enabled: true
-#  iscsi:
-#    enabled: true
-#    type: iscsi
-#    mountPath: /dev/shm
-#    iscsi:
-#      targetPortal: 10.0.2.15:3260
-#      portals: ['10.0.2.16:3260', '10.0.2.17:3260'] #optional
-#      iqn: iqn.2001-04.com.example:storage.kube.sys1.xyz
-#      lun: 0
-#      fsType: ext4 #Optional
-#      iscsiInterface: default #Optional
-#      initiatorName: iqn.1994-05.com.redhat:node1 #Optional
-#      authSession:
-#        username: "someusername"
-#        password: "somepassword"
-#        usernameInitiator: "someusernameInitiator"
-#        passwordInitiator: "somepasswordInitiator"
-#      authDiscovery:
-#        username: "someusername"
-#        password: "somepassword"
-#        usernameInitiator: "someusernameInitiator"
-#        passwordInitiator: "somepasswordInitiator"
-#  vct:
-#    enabled: true
-#    type: vct
-#    mountPath: /shared
-#  dynamic-pvc:
-#    enabled: true
-#    type: pvc
-#    mountPath: /shared
-#    targetSelectAll: true
-#  dynamic-pvc-dataSource:
-#    enabled: true
-#    type: pvc
-#    mountPath: /shared
-#    targetSelectAll: true
-#    dataSource:
-#      kind: "PersistentVolumeClaim"
-#      name: "existingPVC"
-#  existing-claim:
-#    enabled: true
-#    type: pvc
-#    existingClaim: "someclaim"
-#    mountPath: /shared
-#    targetSelectAll: true
-#  existingpv-pvc:
-#    enabled: true
-#    type: pvc
-#    mountPath: /shared
-#    targetSelectAll: true
-#    volumeName: "somePV"
-#  static-nfs-pvc:
-#    enabled: true
-#    type: pvc
-#    mountPath: /shared
-#    targetSelectAll: true
-#    static:
-#      mode: nfs
-#      server: "/someserver"
-#      share: "someshare"
-#  static-smb-pvc:
-#    enabled: true
-#    type: pvc
-#    mountPath: /shared
-#    targetSelectAll: true
-#    static:
-#      mode: smb
-#      server: "/someserver"
-#      share: "someshare"
-#      domain: "somedomain"
-#      user: "someuser"
-#      password: "somepass"
-#  static-custom-pvc:
-#    enabled: true
-#    type: pvc
-#    mountPath: /shared
-#    targetSelectAll: true
-#    static:
-#      mode: custom
-#      provisioner: "some.provisioner"
-#      driver: "somedriver"
-#      # Custom CSI definition here
-#      csi: {}
-#  example-volumesnapshot:
-#    enabled: true
-#    type: pvc
-#    mountPath: /shared
-#    targetSelectAll: true
-#    volumeSnapshots:
-#      - name: "mysnapshot"
-#        volumeSnapshotClassName: "mysnapshotclass" (optional)
-
-volumeSnapshotClass: {}
-volumeSnapshots: {}
-# volumeSnapshots:
-#   mysnapshot:
-#     volumeSnapshotClassName: "mycustomsnapshot" (optional)
-#     source:
-#       # pick one
-#       persistentVolumeClaimName: "mypvcname" (does not get altered)
-#       volumeSnapshotContentName: "mysnapshotname"
-
-# -- (docs/imagePullSecrets.md)
-imagePullSecret: {}
-
-# -- (docs/configmap.md)
-configmap: {}
-
-# -- Generate ConfigMaps from a folder in the Helm chart's filesystem
-# Your files will need to be two levels deep from the base path.
-# For example, if you set basePath to `files/configMaps/`, you should have this file tree:
-# files/configMaps/:
-# └── configmap1
-#     ├── file1
-#     └── file2
-# This will generate a ConfigMap named `configmap1` with keys `file1` and `file2`.
-configMapsFromFolder:
+# Prowlarr usually does not need host devices, but the generic chart supports
+# them for advanced use cases.
+hostDevices:
   enabled: false
-  # -- The path in your parent chart's filesystem where you can add files to be converted into individual ConfigMaps.
-  basePath: ""
-  # -- Define overrides for the generated ConfigMaps, each key is the name of a folder in `basePath`
-  configMapsOverrides: {}
-  #   test:
-  #     # All ConfigMaps support a `forceRename` field, which allows you to rename the ConfigMap
-  #     forceRename: null
-  #     annotations:
-  #       test: test
-  #     labels:
-  #       test: test
-  #     # Configure how the individual files are added to the ConfigMap
-  #     fileAttributeOverrides:
-  #       # The key is the name of the file inside the ConfigMap's folder
-  #       test.tpl:
-  #         # If true the file won't be added to the ConfigMap
-  #         exclude: false
-  #         # If your file is a binary file like an image, set this to true. Takes precedence over `escaped`
-  #         binary: false
-  #         # If your file contains `gotpl` syntax that you don't want templated by Helm, set this to true
-  #         escaped: true
-  #       test.txt:
-  #         exclude: true
-  #   test2:
-  #     fileAttributeOverrides:
-  #       image.png:
-  #         binary: true
+  devices: []
 
-# -- (docs/secret.md)
-secret: {}
+# Advanced volume hooks for custom mounts that are not covered above.
+extraVolumes: []
+extraVolumeMounts: []
 
-# -- (docs/externalSecret.md)
-# Requires the External Secrets Operator CRDs to be installed in the cluster.
-# Additional ExternalSecrets can be added by adding a dictionary key similar to the 'main' example.
-# [[ref]](https://external-secrets.io/latest/api/externalsecret/)
-externalSecret: {}
-#   main:
-#     # -- Enables or disables the ExternalSecret
-#     enabled: false
-#     # -- Prefix the object name with the chart fullname
-#     expandObjectName: true
-#     # -- Provide additional annotations which may be required.
-#     annotations: {}
-#     # -- Provide additional labels which may be required.
-#     labels: {}
-#     # -- How often the data is synced from the provider
-#     refreshInterval: 1h
-#     # -- When the data is synced from the provider
-#     # Valid options are CreatedOnce, Periodic, OnChange
-#     # refreshPolicy: Periodic
-#     # -- The SecretStore or ClusterSecretStore to fetch the data from
-#     secretStoreRef:
-#       name: ""
-#       # Valid options are SecretStore, ClusterSecretStore
-#       kind: SecretStore
-#     # -- The Kubernetes Secret created by the External Secrets Operator
-#     target:
-#       # Defaults to the name of the ExternalSecret
-#       name: ""
-#       # Valid options are Owner, Orphan, Merge, None
-#       creationPolicy: Owner
-#       # Valid options are Delete, Merge, Retain
-#       # deletionPolicy: Retain
-#       # immutable: false
-#       # Passed to the ExternalSecret as is, External Secrets Operator evaluates its own Go templates in here
-#       # template:
-#       #   type: Opaque
-#       #   data:
-#       #     config: '{{ .username }}:{{ .password }}'
-#     # -- Individual keys to fetch from the provider
-#     data:
-#       - secretKey: password
-#         remoteRef:
-#           key: my-app
-#           property: password
-#     # -- Fetch multiple keys from the provider at once, passed to the ExternalSecret as is
-#     dataFrom: []
-#     # dataFrom:
-#     #   - extract:
-#     #       key: my-app
-#     #   - find:
-#     #       name:
-#     #         regexp: "^my-app-"
-
-# -- (docs/serviceAccount.md)
-serviceAccount: {}
-
-# -- (docs/rbac.md)
-rbac: {}
-
-# NOTES.txt
-notes:
-  header: |
-    # Thank you for installing {{ .Chart.Name }} by TrueCharts.
-  # custom: "{{ toYaml $.Values }}"
-  custom: |
-    {{- include "tc.v1.common.lib.chart.externalUrls" $ }}
-
-    {{ if .Chart.Dependencies }}
-    ## Dependencies for {{ .Chart.Name }}
-
-    {{- range .Chart.Dependencies }}
-    - Chart: {{ .Repository }}/{{ .Name }}
-      Version: {{ .Version }}
-    {{- end }}
-    {{- end }}
-    {{- if .Values.chartContext.internalUrls }}
-    ## Connecting Internally
-
-    You can reach this chart inside your cluster, using the following service URLS:
-    {{- range $url := .Values.chartContext.internalUrls }}
-    - {{ $url }}
-    {{- end }}
-    {{- end }}
-
-    ## Sources for {{ .Chart.Name }}
-
-    {{- range .Chart.Sources }}
-    - {{ . }}
-    {{- end -}}
-
-    {{- $link := .Chart.Annotations.docs -}}
-    {{- if not $link -}}
-      {{- $link = .Chart.Home -}}
-    {{- end }}
-
-    See more for **{{ $.Chart.Name }}** at ({{ $link }})
-  footer: |
-    ## Documentation
-    Please check out the TrueCharts documentation on:
-    https://truecharts.org
-
-    OpenSource can only exist with your help, please consider supporting TrueCharts:
-    https://trueforge.org/sponsor
-  warnings: []
-  # -- Show credentials (eg, passwords in connection URLs) in the notes.
-  # When disabled, they are replaced by `HIDDEN`.
-  showCredentials: false
-
-####
-##
-## TrueCharts Specific Root Objects
-##
-####
-
-gluetunImage:
-  repository: oci.trueforge.org/containerforge/gluetun
-  tag: "3.41.3@sha256:ba40dbb6c3df9c9455aa267806eb7f6f65f398d38441322e0ba6995bb7476a26"
-  pullPolicy: IfNotPresent
-
-netshootImage:
-  repository: oci.trueforge.org/containerforge/netshoot
-  tag: "1.0.0@sha256:eee45eed15b73d3bda1eb412d73d8e700164614ffc7828224fd140a234135f09"
-  pullPolicy: IfNotPresent
-
-tailscaleImage:
-  repository: oci.trueforge.org/containerforge/tailscale
-  tag: "1.104.7@sha256:05ddc02288c12ed6b66f321fd6658f8097003c42ec47ee83ed4d2cd7262418d7"
-  pullPolicy: IfNotPresent
-
-codeserverImage:
-  repository: oci.trueforge.org/containerforge/code-server
-  tag: "4.141.0@sha256:86a5a90dce309048d4aeb9dfe4763e9c7b2114b788256bdf2b2447cb382cdaa7"
-  pullPolicy: IfNotPresent
-
-kubectlImage:
-  repository: oci.trueforge.org/containerforge/kubectl
-  tag: "1.31.1@sha256:8d06e36804a6489acf59f64104428956fc850245c32d3047bdd39a5279c4638a"
-  pullPolicy: IfNotPresent
-
-postgresClientImage:
-  repository: oci.trueforge.org/containerforge/postgresql-client
-  tag: "18.6.0@sha256:2eedec2d745aa6ca38bab06880bc95ebbb21b9d93557f5eb8ba0691850769b04"
-  pullPolicy: IfNotPresent
-
-# -- Image of the postgresql dependency (see [dependencies.postgresql])
-postgresql18Image:
-  repository: oci.trueforge.org/containerforge/postgresql
-  tag: "18.6.0@sha256:fd164dac097aa58797c210e24700b7155bf02e4a725c7b2c2669621063cce50e"
-  pullPolicy: IfNotPresent
-
-# -- Image of the clickhouse dependency (see [dependencies.clickhouse])
-clickhouseImage:
-  repository: oci.trueforge.org/containerforge/clickhouse
-  tag: "26.10.2.103@sha256:d1e736f34d03ce9db58a1386cb35288007c0cabd2455aebd70a9c17ab6da4ce4"
-  pullPolicy: IfNotPresent
-
-# -- Image of the mariadb dependency (see [dependencies.mariadb])
-mariadbImage:
-  repository: oci.trueforge.org/containerforge/mariadb
-  tag: "11.8.6@sha256:9b383e42693608a70f24e9758b4c40cb9340e80da2f3b88ef740fdf57cb86440"
-  pullPolicy: IfNotPresent
-
-# -- Image of the memcached dependency (see [dependencies.memcached])
-memcachedImage:
-  repository: oci.trueforge.org/containerforge/memcache
-  tag: "1.6.40@sha256:ac7a77a2fb8855af499a7cb2df614a73895c838e5c08f5c6a1b09ece1e7f0138"
-  pullPolicy: IfNotPresent
-
-# -- Image of the mongodb dependency (see [dependencies.mongodb])
-mongodbImage:
-  repository: oci.trueforge.org/containerforge/mongodb
-  tag: "9.0.4@sha256:d631852bc0b690d8bd7039b0d9d390a9d75aafb5bbc4541aebd8c1416ccd05d0"
-  pullPolicy: IfNotPresent
-
-# -- Image of the valkey dependency (see [dependencies.valkey])
-valkeyImage:
-  repository: oci.trueforge.org/containerforge/valkey
-  tag: "9.0.4@sha256:ae7fe6bf2d849a671056ceb99a6ba5ed183c2aaf00e0da70a0821d373b643ff8"
-  pullPolicy: IfNotPresent
-
-# -- Image of the metrics exporter of the valkey dependency in operator mode (see [dependencies.valkey.operator.exporter])
-valkeyExporterImage:
-  repository: oci.trueforge.org/containerforge/redis-exporter
-  tag: "1.99.0@sha256:ca003dd45e6f6324d696867fcbc9336ee781ac087b1c250530fd2c2b0d626dac"
-  pullPolicy: IfNotPresent
-
-mariadbClientImage:
-  repository: oci.trueforge.org/containerforge/mariadb-client
-  tag: "13.0.2@sha256:c6f01866f536935c8decda4f31038f636a93f70d4338e23c6e91426218ec13c8"
-  pullPolicy: IfNotPresent
-
-valkeyClientImage:
-  repository: oci.trueforge.org/containerforge/valkey-tools
-  tag: "1.1.0@sha256:c38cf07ba20f5555dd6dfae5bfc90669cb1b57c53187b216780f17dfe4f11caf"
-  pullPolicy: IfNotPresent
-mongodbClientImage:
-  repository: oci.trueforge.org/containerforge/mongosh
-  tag: "2.14.3@sha256:ee42101225eb25033abb12c054ca20eff12d2d4ea74c6c17a0f6aa4f7bfe1ce3"
-  pullPolicy: IfNotPresent
-
-postgres15Image:
-  repository: ghcr.io/cloudnative-pg/postgresql
-  tag: "15.20-standard-trixie@sha256:3317fc8aeb05409518ba57b871de9a6032dc98d15c5697ed470588f9380f89af"
-  pullPolicy: IfNotPresent
-
-postgres16Image:
-  repository: ghcr.io/cloudnative-pg/postgresql
-  tag: "16.16-standard-trixie@sha256:c1d2ebeaf7b254264bdb63997270cc9d5e007ba5be4efe6112ae801d1ad68118"
-  pullPolicy: IfNotPresent
-
-postgres17Image:
-  repository: ghcr.io/cloudnative-pg/postgresql
-  tag: "17.12-standard-trixie@sha256:14f7842047c843a1a055024c0ba63a8740b08f886ab3fc2e1d2bb87af0988b67"
-  pullPolicy: IfNotPresent
-
-postgres18Image:
-  repository: ghcr.io/cloudnative-pg/postgresql
-  tag: "18.7-standard-trixie@sha256:1abcfd1cac6d53cda5185706819aab36d66a4ed88e99fc2ae44ab0826aa99f00"
-  pullPolicy: IfNotPresent
-
-postgresPostgis15Image:
-  repository: ghcr.io/cloudnative-pg/postgis
-  tag: "15-3.6-standard-trixie@sha256:8e7f7463b0f99592378c97b8388eab2ddc424f902b401d98475c580b9eaff114"
-  pullPolicy: IfNotPresent
-
-postgresPostgis16Image:
-  repository: ghcr.io/cloudnative-pg/postgis
-  tag: "16-3.6-standard-trixie@sha256:b7eb0a782570f5d04e6f7c6af6927002c532f9175c5879ed2aead61c51daae6f"
-  pullPolicy: IfNotPresent
-
-postgresPostgis17Image:
-  repository: ghcr.io/cloudnative-pg/postgis
-  tag: "17-3.6-standard-trixie@sha256:73593f14ce3ef6f5401a9867e6bbbcd9b8814029435d8d9dd32104458e06f769"
-  pullPolicy: IfNotPresent
-
-postgresPostgis18Image:
-  repository: ghcr.io/cloudnative-pg/postgis
-  tag: "18-3.6-standard-trixie@sha256:17f7fe666f6048120ed1a04f21e34791ed1ea5d7ddec83bab0931d4adf0748f0"
-  pullPolicy: IfNotPresent
-
-postgresVectors15Image:
-  repository: ghcr.io/tensorchord/cloudnative-pgvecto.rs
-  tag: "15.13-v0.4.0@sha256:dfdb863025674baf23ff245e18c3a6d3db54838fb26ebfa9b81c171c61dc4c90"
-  pullPolicy: IfNotPresent
-
-postgresVectors16Image:
-  repository: ghcr.io/tensorchord/cloudnative-pgvecto.rs
-  tag: "16.9-v0.4.0@sha256:d92dedeeb2c1c70110b72270e3f5ba90f222dcc6fb93988d9adb4d0da15a6a9d"
-  pullPolicy: IfNotPresent
-
-postgresVectors17Image:
-  repository: ghcr.io/tensorchord/cloudnative-pgvecto.rs
-  tag: "17.5-v0.4.0@sha256:cfa59ddef46bf642e3f6be9ad1878317ae5d4015707d02349bf1569d76b564e0"
-  pullPolicy: IfNotPresent
-
-postgresVectorchord15Image:
-  repository: ghcr.io/tensorchord/cloudnative-vectorchord
-  tag: "15.19-1.1.1@sha256:69194e365f89b2cb3e85facec3e905605407b97bf6dfbe4b538d8aea924e5df7"
-  pullPolicy: IfNotPresent
-
-postgresVectorchord16Image:
-  repository: ghcr.io/tensorchord/cloudnative-vectorchord
-  tag: "16.15-1.1.1@sha256:f5a17fa05faf25e81304ee95e9f920d8ae077ac4a4ef0a1251e09c7197cbb236"
-  pullPolicy: IfNotPresent
-
-postgresVectorchord17Image:
-  repository: ghcr.io/tensorchord/cloudnative-vectorchord
-  tag: "17.11-1.1.1@sha256:bb7eb8442f76b1e74911f28585019a77022911f8cfa2ddcfb166ea6af85abd09"
-  pullPolicy: IfNotPresent
-
-postgresVectorchord18Image:
-  repository: ghcr.io/tensorchord/cloudnative-vectorchord
-  tag: "18.6-1.1.1@sha256:c7672bc011351a587cc292a94aac7eeebb593ed2e120077bd9c9944c9467db93"
-  pullPolicy: IfNotPresent
-
-# -- Configure the ingresses for the chart here.
-# Additional ingresses can be added by adding a dictionary key similar to the 'main' ingress.
-# @default -- See below
+# Optional Kubernetes Ingress for exposing the web UI/API.
 ingress:
-  main:
-    # -- Enables or disables the ingress
-    enabled: false
-    # -- Make this the primary ingress (used in probes, notes, etc...).
-    # If there is more than 1 ingress, make sure that only 1 ingress is marked as primary.
-    primary: true
-    # -- Ensure this ingress is always enabled.
-    required: false
-    # expandObjectName: false
-    # -- Provide additional labels which may be required.
-    labels: {}
-    # -- Provide additional annotations which may be required.
-    annotations: {}
-    # -- Set the ingressClass that is used for this ingress.
-    # Requires Kubernetes >=1.19
-    ingressClassName: ""
-    # Defaults to primary service and primary port
-    # targetSelector:
-    #   # service: port
-    #   main: main
-    ## Configure the hosts for the ingress
-    hosts: []
-    #   - # -- Host address. Helm template can be passed.
-    #     host: chart-example.local
-    #     ## Configure the paths for the host
-    #     paths:
-    #       - # -- Path.  Helm template can be passed.
-    #         path: /
-    #         # -- Ignored if not kubeVersion >= 1.14-0
-    #         pathType: Prefix
-    #         # -- Overrides the service reference for this path, by default the selector is honored
-    #         overrideService:
-    #           # -- Overrides the service name reference for this path
-    #           name:
-    #           # -- Overrides the service port reference for this path
-    #           port:
-    # -- Configure TLS for the ingress. Both secretName and hosts can process a Helm template.
-    # Gets ignored when clusterIssuer is filled
-    tls: []
-    #  - secretName: chart-example-tls
-    #    certificateIssuer: ""
-    #    hosts:
-    #      - chart-example.local
-    integrations:
-      certManager:
-        enabled: false
-        certificateIssuer: ""
-      traefik:
-        enabled: false
-        # Default to websecure
-        entrypoints:
-          - websecure
-        # Ensures tls annotation is set
-        forceTLS: true
-        middlewares: []
-        #   - name: my-middleware
-        #     # Optional, by default will try to
-        #     # "lookup" the namespace based on the name
-        #     namespace: ""
-      nginx:
-        enabled: false
-        themepark:
-          enabled: false
-          css: ""
-        ipWhitelist: []
-        auth:
-          # empty to disable, options: "authentik" or "authelia"
-          type: ""
-          # Internal Domain name + port to reach the auth provider, excluding http(s)
-          internalHost: ""
-          # External (ingress) Domain name to reach the auth provider, excluding http(s)
-          externalHost: ""
-          # Optional: override default response headers
-          responseHeaders: []
-      homepage:
-        enabled: false
-        # Default: chart name
-        name: ""
-        # Default: chart description
-        description: ""
-        # Default: no group
-        group: ""
-        # Default: chart icon
-        icon: ""
-        widget:
-          # Default: chartname
-          type: ""
-          # Default to ingress host 0
-          url: ""
-          custom:
-            # somesetting: some value
-          customkv:
-            # - key: some key
-            #   value: some value
+  enabled: false
+  className: ""
+  annotations: {}
+  hosts: []
+  tls: []
 
-certificate: {}
-#   main:
-#     enabled: false
-#     certificateIssuer: someissuer
-#     hosts:
-#       - somehost
-#     # Optional
-#     certificateSecretTemplate:
-#       labels: {}
-#       annotations: {}
-
-# -- BETA: Configure the gateway API gateway classes for the chart here.
-# Additional gateway classes can be added by adding a dictionary key similar to the 'main' gateway class.
-# Please be aware that this is an early beta of this feature, TrueCharts does not guarantee this actually works.
-# Being BETA this can/will change in the future without notice, please do not use unless you want to take that risk
-# [[ref]](https://gateway-api.sigs.k8s.io/reference/spec/#gatewayclass)
-# @default -- See below
-gatewayClass:
+# Optional Gateway API HTTPRoute for exposing the web UI/API.
+# Gateway API routing. Requires Gateway API CRDs and a compatible controller.
+# Map keys (main, internal, external, etc.) are names you choose, not access policies.
+# Every enabled entry creates one HTTPRoute named <app-fullname>-<key>.
+httpRoutes:
   main:
-    # -- Enables or disables the gateway class
+    # Keep disabled until you provide Gateway references and application hostnames.
+    # Additional entries default to enabled when their enabled field is omitted.
     enabled: false
-    # -- Provide additional annotations which may be required.
+    # Per-route metadata, for example controller-specific annotations.
     annotations: {}
-    # -- Provide additional labels which may be required.
-    labels: {}
-    # -- The name of the controller that will manage Gateways of this class
-    controllerName: ""
-    # -- Description helps describe a GatewayClass with more details
-    description: ""
-    # -- ParametersRef is a reference to a resource that contains the configuration parameters corresponding to the GatewayClass
-    # parametersRef:
-    #   group: ""
-    #   kind: ""
-    #   name: ""
-    #   namespace: ""
-
-# -- BETA: Configure the gateway API gateways for the chart here.
-# Additional gateways can be added by adding a dictionary key similar to the 'main' gateway.
-# Please be aware that this is an early beta of this feature, TrueCharts does not guarantee this actually works.
-# Being BETA this can/will change in the future without notice, please do not use unless you want to take that risk
-# [[ref]](https://gateway-api.sigs.k8s.io/reference/spec/#gateway)
-# @default -- See below
-gateway:
-  main:
-    # -- Enables or disables the gateway
-    enabled: false
-    # -- Provide additional annotations which may be required.
-    annotations: {}
-    # -- Provide additional labels which may be required.
-    labels: {}
-    # -- The name of the GatewayClass resource that this Gateway references
-    # Can be set directly or use targetSelector to automatically reference a gatewayClass
-    gatewayClassName: ""
-    # -- Optional: Name-based selector for automatic GatewayClass linking
-    # When set, automatically references the specified gatewayClass.$name
-    # targetSelector: main
-    # -- Optional: addresses, infrastructure, allowedListeners and tls are passed to the Gateway as is
-    # addresses:
-    #   - type: IPAddress
-    #     value: 192.168.1.10
-    # infrastructure:
-    #   annotations:
-    #     example: example
-    # -- Gateway listeners configuration
-    listeners:
-      - name: http
-        hostname:
-        port: 80
-        protocol: HTTP
-        allowedRoutes:
-          namespaces:
-            from: Same
-          kinds:
-            - group: gateway.networking.k8s.io
-              kind: HTTPRoute
-        # tls:
-        #   mode: Terminate
-        #   certificateRefs:
-        #     - kind: Secret
-        #       group: ""
-        #       name: example-cert
-        #       namespace:
-    # -- Allow ListenerSets to attach to this Gateway
-    # Required when a listenerSet uses targetSelector to attach to this gateway
-    # allowedListeners:
-    #   namespaces:
-    #     # Valid options are Same, All, Selector, None
-    #     from: Same
-    #     # Required when from is Selector
-    #     # selector:
-    #     #   matchLabels:
-    #     #     gateway-access: "true"
-
-# -- BETA: Configure the gateway listener sets for the chart here.
-# Additional listener sets can be added by adding a dictionary key similar to the 'main' listener set.
-# Please be aware that this is an early beta of this feature, TrueCharts does not guarantee this actually works.
-# Being BETA this can/will change in the future without notice, please do not use unless you want to take that risk
-# [[ref]](https://gateway-api.sigs.k8s.io/reference/spec/#listenerset)
-# @default -- See below
-listenerSet:
-  main:
-    # -- Enables or disables the listener set
-    enabled: false
-    # -- Prefix the object name with the chart fullname
-    expandObjectName: true
-    # -- Provide additional annotations which may be required.
-    annotations: {}
-    # -- Provide additional labels which may be required.
-    labels: {}
-    # -- Optional: Name-based selector for automatic Gateway linking
-    # When set, attaches to the specified gateway.$name of this chart,
-    # the referenced gateway must set allowedListeners.namespaces.from
-    # targetSelector: main
-    # -- The Gateway to attach to, when targetSelector is not used
-    parentRef:
-      group: gateway.networking.k8s.io
-      kind: Gateway
-      name: ""
-      # Defaults to the namespace of the listener set
-      namespace:
-    # -- Listeners that are added to the Gateway, same format as gateway.$name.listeners
-    listeners:
-      - name: https
-        hostname:
-        port: 443
-        protocol: HTTPS
-        allowedRoutes:
-          namespaces:
-            from: Same
-          kinds:
-            - group: gateway.networking.k8s.io
-              kind: HTTPRoute
-        # tls:
-        #   mode: Terminate
-        #   certificateRefs:
-        #     - kind: Secret
-        #       group: ""
-        #       name: example-cert
-        #       namespace:
-
-# -- BETA: Configure the gateway routes for the chart here.
-# Additional routes can be added by adding a dictionary key similar to the 'main' route.
-# Please be aware that this is an early beta of this feature, TrueCharts does not guarantee this actually works.
-# Being BETA this can/will change in the future without notice, please do not use unless you want to take that risk
-# [[ref]](https://gateway-api.sigs.k8s.io/reference/spec/#httproute)
-# @default -- See below
-route:
-  main:
-    # -- Enables or disables the route
-    enabled: false
-    # -- Make this the primary route (used in notes, chart context, etc...).
-    # If there is more than 1 route, make sure that only 1 route is marked as primary.
-    primary: true
-    # -- Ensure this route is always enabled. An enabled ingress also satisfies this.
-    required: false
-    # expandObjectName: false
-    # -- Set the route kind
-    # Valid options are GRPCRoute, HTTPRoute, TCPRoute, TLSRoute, UDPRoute
-    kind: HTTPRoute
-    # -- Provide additional annotations which may be required.
-    annotations: {}
-    # -- Provide additional labels which may be required.
-    labels: {}
-    # -- Select a gateway outside of this chart. Replaces parentRefs.
-    gateway: ""
-    # -- Name of a listenerSet.$name of this chart to attach to. Replaces parentRefs.
-    # Cannot be used with gateway, a targetSelector string, tls or integrations.certManager
-    listenerSet: ""
-    # -- Namespace of the selected gateway. Defaults to the namespace of the route.
-    gatewayNamespace: ""
-    # -- A string selects a gateway defined in this chart, and replaces parentRefs:
-    # targetSelector: main
-    # -- A map selects the default service and port of the rules, same as an ingress:
-    # targetSelector:
-    #   # service: port
-    #   main: main
-    # -- Configure the resource the route attaches to.
-    # This is optional if targetSelector is used (targetSelector will override this)
-    parentRefs:
-      - group: gateway.networking.k8s.io
-        kind: Gateway
-        # Name of a gateway in this chart. Takes the place of `name` and `namespace`
-        # targetSelector: main
-        name:
-        # Defaults to the namespace of the route
-        namespace:
-        # Attach to a single listener of the gateway
-        sectionName:
-        # port: 443
-    # -- Host addresses. Required for TLSRoute, not supported by TCPRoute and UDPRoute
+    # Attach this route to one or more Gateways/listeners. The Gateway must allow
+    # routes from this app's namespace. Omit namespace for a same-namespace Gateway;
+    # omit sectionName to target compatible listeners on that Gateway.
+    parentRefs: []
+    #  - name: internal-gateway
+    #    namespace: ingress
+    #    sectionName: https
+    #  - name: second-internal-gateway
+    #    namespace: ingress
+    #    sectionName: https
+    # Requests can match ANY hostname below, on ANY compatible parent above.
+    # These lists do not pair hostnames with individual Gateways by position.
     hostnames: []
-    # -- Configure TLS for this route. It creates a ListenerSet on the selected gateway, and attaches
-    # the route to it. Needs [gateway] or a [targetSelector] string, and the gateway must allow
-    # ListenerSets with [allowedListeners]. Only for HTTPRoute and GRPCRoute.
-    # Both secretName and hosts can process a Helm template.
-    # Gets ignored when integrations.certManager is enabled
-    tls: []
-    #  - hosts:
-    #      - chart-example.local
-    #    # Exactly one of these
-    #    secretName: chart-example-tls
-    #    certificateIssuer: ""
-    #    clusterCertificate: ""
-    # -- Port of the created listeners. Defaults to global.fallbackDefaults.routeListenerPort
-    # listenerPort: 443
-    integrations:
-      # Same as an ingress. Needs cert-manager 1.20 or newer, with ListenerSet support enabled.
-      certManager:
-        enabled: false
-        certificateIssuer: ""
-      # For Traefik. Only for HTTPRoute and GRPCRoute. Needs the kubernetesCRD provider of Traefik enabled.
-      traefik:
-        enabled: false
-        # -- Allowed source IPs. Everything else is rejected.
-        ipWhitelist: []
-        # ipStrategy:
-        #   depth: 1
-        auth:
-          # empty to disable, options: "authentik" or "authelia"
-          type: ""
-          # Internal Domain name + port to reach the auth provider, excluding http(s)
-          internalHost: ""
-          # Optional: override default response headers
-          responseHeaders: []
-        # Only for HTTPRoute. Needs the theme park plugin installed in Traefik.
-        themePark:
-          enabled: false
-          app: ""
-          theme: ""
-        # Only for HTTPRoute. The regex must match the whole path. Each one is its own rule.
-        redirectRegex: []
-        #   - regex: ^/old/(.*)
-        #     replacement: https://example.com/new/${1}
-        #     permanent: true
-        # -- Anything else: any Middleware from ingressMiddlewares.traefik, same as an ingress
-        middlewares: []
-        #   - name: my-middleware
-      # For Envoy Gateway. Only for HTTPRoute and GRPCRoute.
-      envoy:
-        enabled: false
-        # -- Allowed source IPs. Everything else is rejected.
-        ipWhitelist: []
-        auth:
-          # empty to disable, options: "authentik" or "authelia"
-          type: ""
-          # service:port or service.namespace.svc.cluster.local:port
-          # A service in another namespace needs a ReferenceGrant in that namespace
-          internalHost: ""
-          # Optional: override default response headers
-          responseHeaders: []
-        # Only for HTTPRoute. Buffers HTML responses, see the Route docs.
-        themePark:
-          enabled: false
-          css: ""
-        # Only for HTTPRoute. The regex must match the whole path. Each one is its own rule.
-        # The replacement must be a fixed target, capture groups are not available on Envoy Gateway.
-        redirectRegex: []
-        #   - regex: ^/old/.*
-        #     replacement: https://example.com/new
-        #     permanent: true
-        # -- Anything else: the spec of the policy of that kind on this route, without a target.
-        # Envoy Gateway only applies one policy of a kind per route, so these are merged with the above.
-        securityPolicy: {}
-        #   cors:
-        #     allowOrigins:
-        #       - https://example.com
-        backendTrafficPolicy: {}
-        extensionPolicy: {}
-      # Same as an ingress. Only for HTTPRoute, and homepage needs [gateway: true] in its kubernetes.yaml
-      homepage:
-        enabled: false
-        # Default: chart name
-        name: ""
-        # Default: chart description
-        description: ""
-        # Default: no group
-        group: ""
-        # Default: chart icon
-        icon: ""
-        widget:
-          # Default: chartname
-          type: ""
-          # Default to the first backend of the route
-          url: ""
-          custom:
-            # somesetting: some value
-          customkv:
-            # - key: some key
-            #   value: some value
-    # -- Configure rules for routing. Without rules everything goes to the primary service.
-    # Fields a route kind does not support fail rendering, see the Route docs.
-    rules: []
-    #   - name: main
-    #     # Only for HTTPRoute and GRPCRoute. HTTPRoute defaults to all paths.
-    #     matches:
-    #       - path:
-    #           type: PathPrefix
-    #           value: /
-    #     # Only for HTTPRoute and GRPCRoute. A rule with only filters needs no backendRefs, eg a redirect.
-    #     filters:
-    #       - type: RequestHeaderModifier
-    #         requestHeaderModifier:
-    #           add:
-    #             - name: X-Example
-    #               value: example
-    #     # Only for HTTPRoute
-    #     timeouts:
-    #       request: 10s
-    #       backendRequest: 5s
-    #     backendRefs:
-    #       # Name of a service in this chart. Without this or `name`, the primary service is used.
-    #       - targetSelector: main
-    #         # Name of the object, without any expanding. Cannot be used with targetSelector.
-    #         # name: external-service
-    #         # Defaults to the primary port of the selected service
-    #         port: 8080
-    #         # Set to 0 to stop sending traffic to this backend
-    #         weight: 1
-    #         # Only for HTTPRoute and GRPCRoute
-    #         filters: []
+    #  - app.internal.example.com
+    #  - app-alias.internal.example.com
+    # Match request paths/headers/methods and optionally apply Gateway API filters.
+    # Rules default to PathPrefix / when omitted. Backend references are generated
+    # from this chart's application Service and HTTP port, not supplied here.
+    rules:
+      - matches:
+          - path:
+              type: PathPrefix
+              value: /
+        # filters:
+        #   - type: RequestHeaderModifier
+        #     requestHeaderModifier:
+        #       set:
+        #         - name: X-Route
+        #           value: internal
+  # Use a separate entry when public hostnames should attach to another Gateway.
+  # external:
+  #   enabled: true
+  #   annotations: {}
+  #   parentRefs:
+  #     - name: external-gateway
+  #       namespace: ingress
+  #       sectionName: https
+  #   hostnames:
+  #     - app.example.com
+  #     - app-alias.example.com
+  #   rules:
+  #     - matches:
+  #         - path:
+  #             type: PathPrefix
+  #             value: /
 
-podDisruptionBudget:
-  main:
-    enabled: false
-    # -- Custom Selector Labels
-    # customLabels:
-    #   customKey: customValue
-    # maxUnavailable: 1
-    # minAvailable: 1
-    targetSelector: main
+resources: {}
 
-webhook:
-  validating:
-    enabled: false
-    type: validating
-    webhooks: []
-  mutating:
-    enabled: false
-    type: mutating
-    webhooks: []
+# Use the unauthenticated health endpoint to avoid login redirects.
+livenessProbe:
+  httpGet:
+    path: /ping
+    port: http
+    # Upstream always permits loopback hostnames, even with AllowedHosts set.
+    httpHeaders:
+      - name: Host
+        value: localhost
+  initialDelaySeconds: 45
+  periodSeconds: 30
+  timeoutSeconds: 5
+  failureThreshold: 3
 
-priorityClass: {}
-# priorityClass:
-#   example:
-#     provisioner: some.provisioner.io
-#     enabled: true
-#     value: 1000000
-#     preemptionPolicy: PreemptLowerPriority
-#     globalDefault: false
-#     description: "some description"
+readinessProbe:
+  httpGet:
+    path: /ping
+    port: http
+    # Upstream always permits loopback hostnames, even with AllowedHosts set.
+    httpHeaders:
+      - name: Host
+        value: localhost
+  initialDelaySeconds: 20
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 3
 
-# # -- create storageClasses on demand
-storageClass: {}
-# storageClass:
-#   example:
-#     provisioner: some.provisioner.io
-#     enabled: true
-#     isDefaultClass: false
-#     parameters: {}
-#     reclaimPolicy: retain
-#     allowVolumeExpansion: true
-#     volumeBindingMode: Immediate
-#     mountOptions: []
+nodeSelector: {}
+tolerations: []
+affinity: {}
 
-# # -- create networkPolicy on demand
-# See docs/networkPolicy.md for full documentation
-networkPolicy:
-  main:
-    enabled: false
-    ### Policy Type
-    ## kubernetes: creates a NetworkPolicy (default)
-    ## cilium: creates a CiliumNetworkPolicy, requires the Cilium CRDs to be installed in the cluster
-    # type: kubernetes
-    ## (optional, cilium only) Create a CiliumClusterwideNetworkPolicy instead of a CiliumNetworkPolicy
-    ## Chart based selectors are pinned to the namespace of the chart
-    # clusterwide: false
-    ## (optional, cilium only) Free form description of the policy
-    # description: ""
-
-    ### Pod Selection Options (choose one):
-    ## Default: targets all pods in this chart
-    ## (optional, kubernetes only) Custom podSelector with matchLabels and matchExpressions
-    # podSelector:
-    #   matchLabels:
-    #     app: my-app
-    #   matchExpressions:
-    #     - key: environment
-    #       operator: In
-    #       values:
-    #         - production
-    ## (optional) Target a specific pod from this chart
-    # targetSelector: main-pod
-    ## (optional) Target multiple workloads by name or regular expression
-    # targetSelector:
-    #   - main
-    #   - worker
-    # targetSelectorRegex: "^worker-"
-    ## (optional) Target all pods in the namespace
-    # targetAllPods: false
-    ## (optional, cilium only) Custom endpointSelector with matchLabels and matchExpressions
-    # endpointSelector:
-    #   matchLabels:
-    #     app: my-app
-    ## (optional, cilium only) Host policy, selects nodes instead of pods
-    # nodeSelector:
-    #   matchLabels:
-    #     node-role.kubernetes.io/control-plane: ""
-
-    ## (optional, kubernetes only) Explicitly define policyTypes
-    ## Auto-detected based on ingress/egress rules if not specified
-    # policyTypes:
-    #   - Ingress
-    #   - Egress
-
-    ## (optional, cilium only) Control whether the policy puts the selected endpoints in default deny mode
-    # enableDefaultDeny:
-    #   ingress: true
-    #   egress: false
-
-    ## Ingress Rules (incoming traffic)
-    ## Empty list allows no ingress traffic
-    ingress: []
-    # ingress:
-    #   - from:
-    #       # Allow from pods with specific labels
-    #       - podSelector:
-    #           matchLabels:
-    #             role: frontend
-    #       # Allow from specific namespace
-    #       - namespaceSelector:
-    #           matchLabels:
-    #             environment: production
-    #       # Allow from IP range
-    #       - ipBlock:
-    #           cidr: 10.0.0.0/8
-    #           except:
-    #             - 10.1.0.0/16
-    #     ports:
-    #       - protocol: TCP
-    #         port: 8080
-    #       - protocol: TCP
-    #         port: 8443
-
-    ## Egress Rules (outgoing traffic)
-    ## Empty list allows no egress traffic
-    egress: []
-    # egress:
-    #   - to:
-    #       # Allow to pods with specific labels
-    #       - podSelector:
-    #           matchLabels:
-    #             role: database
-    #       # Allow to specific namespace
-    #       - namespaceSelector:
-    #           matchLabels:
-    #             name: kube-system
-    #       # Allow to external IPs
-    #       - ipBlock:
-    #           cidr: 0.0.0.0/0
-    #           except:
-    #             - 169.254.169.254/32
-    #     ports:
-    #       - protocol: TCP
-    #         port: 5432
-    #       - protocol: UDP
-    #         port: 53
-    #       # Port ranges (Kubernetes 1.25+)
-    #       - protocol: TCP
-    #         port: 8000
-    #         endPort: 9000
-
-    ## (optional, cilium only) Deny rules, these take precedence over allow rules
-    ## Same format as the Cilium ingress and egress rules
-    # ingressDeny: []
-    # egressDeny: []
-    # egressDeny:
-    #   - toEntities:
-    #       - world
-
-metrics:
-  main:
-    enabled: false
-    primary: true
-    # options: servicemonitor, podmonitor
-    type: "servicemonitor"
-    # defaults to selectorLabels
-    selector: {}
-    endpoints:
-      - port: main
-        interval: 5s
-        scrapeTimeout: 5s
-        path: /
-        honorLabels: false
-    prometheusRule:
-      enabled: false
-      groups: {}
-      #   somegroup:
-      #     # list of rules
-      #     rules: []
-      #     # list to support adding rules via the SCALE GUI without overwrithing the rules
-      #     additionalrules: []
-      # List to support adding groups using the SCALE GUI
-      additionalgroups:
-        # - name: "somegroup"
-        #   # list of rules
-        #   rules: []
-        #   # list to support adding rules via the SCALE GUI without overwrithing the rules
-        #   additionalrules: []
-
-# -- The common chart supports several add-ons. These can be configured under this key.
-# @default -- See below
-addons:
-  gluetun:
-    enabled: false
-    targetSelector:
-      - main
-    secret:
-      # vpn-conf:
-      #   basePath: /gluetun/wireguard
-      #   data:
-      #     # Effective path /gluetun/wireguard/wg0.conf
-      #     wg0.conf: |
-      #       some conf
-      #     wg1.conf: |
-      #       some conf
-      # scripts:
-      #   basePath: /gluetun/scripts
-      #   defaultMode: "0777"
-      #   data:
-      #     # Effective path /gluetun/scripts/up.sh
-      #     up.sh: |
-      #       some conf
-    container:
-      enabled: true
-      imageSelector: gluetunImage
-      probes:
-        liveness:
-          enabled: false
-        readiness:
-          enabled: false
-        startup:
-          enabled: false
-      resources:
-        excludeExtra: true
-      securityContext:
-        runAsUser: 0
-        runAsNonRoot: false
-        readOnlyRootFilesystem: false
-        runAsGroup: 568
-        capabilities:
-          add:
-            - NET_ADMIN
-            - NET_RAW
-            - MKNOD
-      env:
-        DOT: "off"
-        DNS_KEEP_NAMESERVER: "on"
-        FIREWALL: "off"
-        FIREWALL_OUTBOUND_SUBNETS: ""
-        FIREWALL_INPUT_PORTS: ""
-
-  # -- Tailscale specific configuration
-  # @default -- See below
-  # See more info for the configuration
-  # https://github.com/tailscale/tailscale/blob/main/docs/k8s/run.sh
-  tailscale:
-    enabled: false
-    targetSelector:
-      - main
-    container:
-      enabled: true
-      imageSelector: "tailscaleImage"
-      probes:
-        liveness:
-          enabled: false
-        readiness:
-          enabled: false
-        startup:
-          enabled: false
-      command:
-        - /usr/local/bin/containerboot
-      resources:
-        excludeExtra: true
-      env:
-        # Set KUBE_SECRET to empty string to force tailscale
-        # to use the filesystem for state tracking.
-        # With secret for state tracking you can't always
-        # know if the app that uses this sidecard will
-        # use a custom ServiceAccount and will lead to falure.
-        TS_KUBE_SECRET: ""
-        TS_SOCKET: /var/run/tailscale/tailscaled.sock
-        TS_STATE_DIR: /var/lib/tailscale/state
-      securityContext:
-        capabilities:
-          add:
-            - NET_ADMIN
-            - NET_RAW
-
-    # -- Tailscale settings
-    settings:
-      # -- you can directly specify the config file here
-      config: ""
-      # -- Auth key to connect to the VPN Service
-      authkey: ""
-      # As a sidecar, it should only need to run in userspace
-      userspace: true
-      auth_once: true
-      accept_dns: false
-      routes: ""
-      dest_ip: ""
-      sock5_server: ""
-      extra_args: ""
-      daemon_extra_args: ""
-      outbound_http_proxy_listen: ""
-    # -- Annotations for tailscale sidecar
-    annotations: {}
-
-  # -- The common library supports adding a code-server add-on to access files. It can be configured under this key.
-  # @default -- See values.yaml
-  codeserver:
-    enabled: false
-    # -- Enable running a code-server container in the pod
-    container:
-      enabled: true
-      env:
-        PORT: 12321
-        DEFAULT_WORKSPACE: /
-      probes:
-        liveness:
-          enabled: true
-          port: 12321
-          path: "/"
-        readiness:
-          enabled: true
-          port: 12321
-          path: "/"
-        startup:
-          enabled: true
-          port: 12321
-          path: "/"
-      imageSelector: "codeserverImage"
-      resources:
-        excludeExtra: true
-      securityContext:
-        runAsUser: 0
-        runAsGroup: 0
-        runAsNonRoot: false
-        readOnlyRootFilesystem: false
-      # - --user-data-dir
-      # - "/config/.vscode"
-      # -- Select a workload to add the addon to
-      targetSelector:
-        - "main"
-
-    service:
-      # -- Enable a service for the code-server add-on.
-      enabled: true
-      type: ClusterIP
-      # Specify the default port information
-      ports:
-        codeserver:
-          enabled: true
-          primary: true
-          protocol: http
-          port: 12321
-          targetPort: 12321
-
-    ingress:
-      # -- Enable an ingress for the code-server add-on.
-      enabled: false
-      annotations: {}
-      #   kubernetes.io/ingress.class: nginx
-      labels: {}
-      hosts:
-        - host: code.chart-example.local
-          paths:
-            - path: /
-              # Ignored if not kubeVersion >= 1.14-0
-              pathType: Prefix
-      tls: []
-
-    route:
-      # -- Enable a Gateway API route for the code-server add-on, the same as a route of the chart.
-      # Select the gateway with [gateway], a [parentRefs] entry or [listenerSet].
-      enabled: false
-      kind: HTTPRoute
-      annotations: {}
-      labels: {}
-      gateway: ""
-      hostnames:
-        - code.chart-example.local
-
-  netshoot:
-    # -- Enable running a netshoot container in the pod
-    enabled: false
-    container:
-      enabled: true
-      command:
-        - /bin/sh
-        - -c
-        - sleep infinity
-      probes:
-        liveness:
-          enabled: false
-        readiness:
-          enabled: false
-        startup:
-          enabled: false
-      imageSelector: "netshootImage"
-      resources:
-        excludeExtra: true
-      securityContext:
-        runAsUser: 0
-        runAsGroup: 0
-        runAsNonRoot: false
-        readOnlyRootFilesystem: false
-        capabilities:
-          add:
-            - NET_ADMIN
-            - NET_RAW
-
-# -- Dependency configuration - replaces helm-dependencies
-# Each dependency contains a complete chart values structure (workload, service, persistence, ...)
-# Its objects are merged into the chart under the name [<dependency>-<object>] (eg [workload.valkey-main])
-# and references between them (targetSelector, objectName, ...) are rewritten accordingly.
-# Objects inherit the defaults of the matching common object (eg [workload.main]) and default to [enabled: true].
-# Currently [valkey], [mariadb], [postgresql], [mongodb] and [clickhouse] are the only dependencies with additional handling (credentials secret, wait init container).
-# Disabled dependencies are not merged into the chart, so their defaults only apply once a chart sets [enabled: true].
-# Dependencies with [mode: operator] are not merged into the chart either, as an operator provides them. Their credentials secret, wait init container and notes still apply.
-# Settings for the operator go under [dependencies.<name>.operator], like [depconfig] it is never merged into the chart.
-# [postgresql] is provided by CloudNativePG by default ([mode: operator]), set [mode: standalone] to deploy a plain PostgreSQL with the chart instead.
-# Both modes of [postgresql] share [depconfig] (user, database, password and the resulting [creds]) and the [postgresql-wait] init container.
-# @default -- See below
-
-dependencies:
-  clickhouse:
-    enabled: false
-    # -- Applied to this dependency only, so it does not run as root when the chart does
-    securityContext:
-      container:
-        runAsNonRoot: true
-        runAsUser: 568
-        runAsGroup: 568
-        readOnlyRootFilesystem: true
-        allowPrivilegeEscalation: false
-        privileged: false
-        capabilities:
-          add: []
-          drop:
-            - ALL
-      pod:
-        fsGroup: 568
-    # -- Settings of the dependency itself, never merged into the chart. [password] is a placeholder that must be overridden
-    depconfig:
-      password: "PLACEHOLDERPASSWORD"
-      clickhouseUsername: "test"
-      clickhouseDatabase: "test"
-      clickhouseDefaultAccessManagement: 0
-    workload:
-      main:
-        replicas: 1
-        type: StatefulSet
-        strategy: RollingUpdate
-        podSpec:
-          containers:
-            main:
-              # The image is defined on the root of the values
-              imageSelector: clickhouseImage
-              env:
-                CLICKHOUSE_DB: "{{ .Values.dependencies.clickhouse.depconfig.clickhouseDatabase }}"
-                CLICKHOUSE_USER: "{{ .Values.dependencies.clickhouse.depconfig.clickhouseUsername }}"
-                CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "{{ .Values.dependencies.clickhouse.depconfig.clickhouseDefaultAccessManagement }}"
-                CLICKHOUSE_PASSWORD:
-                  secretKeyRef:
-                    expandObjectName: false
-                    name: '{{ printf "%s-%s" .Release.Name "clickhousecreds" }}'
-                    key: clickhouse-password
-              probes:
-                liveness:
-                  type: http
-                  path: /ping
-                readiness:
-                  type: http
-                  path: /ping
-                startup:
-                  type: http
-                  path: /ping
-    service:
-      main:
-        ports:
-          main:
-            protocol: http
-            port: 8123
-            targetPort: 8123
-    persistence:
-      data:
-        mountPath: /config
-  mariadb:
-    enabled: false
-    # -- Applied to this dependency only, so it does not run as root when the chart does
-    securityContext:
-      container:
-        runAsNonRoot: true
-        runAsUser: 568
-        runAsGroup: 568
-        readOnlyRootFilesystem: true
-        allowPrivilegeEscalation: false
-        privileged: false
-        capabilities:
-          add: []
-          drop:
-            - ALL
-      pod:
-        fsGroup: 568
-    # -- How the dependency is provided: [standalone] merges it into the chart, [operator] leaves it to an operator (its objects are not merged)
-    mode: standalone
-    # -- Settings of the operator providing the dependency, never merged into the chart
-    operator: {}
-    # -- Settings of the dependency itself, never merged into the chart
-    depconfig:
-      password: "PLACEHOLDERPASSWORD"
-      rootPassword: "PLACEHOLDERROOTPASSWORD"
-      mariadbUsername: "test"
-      mariadbDatabase: "test"
-    workload:
-      main:
-        replicas: 1
-        type: StatefulSet
-        strategy: RollingUpdate
-        podSpec:
-          containers:
-            main:
-              # The image is defined on the root of the values
-              imageSelector: mariadbImage
-              env:
-                MARIADB_PASSWORD:
-                  secretKeyRef:
-                    expandObjectName: false
-                    name: '{{ printf "%s-%s" .Release.Name "mariadbcreds" }}'
-                    key: mariadb-password
-                MARIADB_ROOT_PASSWORD:
-                  secretKeyRef:
-                    expandObjectName: false
-                    name: '{{ printf "%s-%s" .Release.Name "mariadbcreds" }}'
-                    key: mariadb-root-password
-                MARIADB_USER: "{{ .Values.dependencies.mariadb.depconfig.mariadbUsername }}"
-                MARIADB_DATABASE: "{{ .Values.dependencies.mariadb.depconfig.mariadbDatabase }}"
-              probes:
-                liveness:
-                  type: exec
-                  command: &mariadbProbeCommand
-                    - mariadb-admin
-                    - --no-defaults
-                    - -uroot
-                    - -h127.0.0.1
-                    - -P3306
-                    - ping
-                readiness:
-                  type: exec
-                  command: *mariadbProbeCommand
-                startup:
-                  type: exec
-                  command: *mariadbProbeCommand
-    service:
-      main:
-        ports:
-          main:
-            protocol: tcp
-            port: 3306
-            targetPort: 3306
-    persistence:
-      data:
-        mountPath: /config
-      # -- The start script writes the password sync file and the socket here, so it needs its own writable
-      # directory, also when the chart disables the root [persistence.varrun]
-      run:
-        enabled: true
-        type: emptyDir
-        mountPath: /run/mysqld
-        medium: Memory
+# Database backend. Leave every section disabled to keep the built-in SQLite
+# database in /config. Enable exactly one section to use PostgreSQL instead.
+# PostgreSQL removes SQLite lock/corruption issues on network or replicated
+# storage and enables proper database backups. The application itself still
+# runs as a single replica: it schedules background jobs in-process.
+# Switching backends does not copy data; the SQLite file stays in /config, so
+# disabling PostgreSQL again returns to the previous SQLite state.
+database:
+  # Bundled single-pod PostgreSQL StatefulSet managed by this chart. Good for
+  # simple installs without a database operator.
   postgresql:
     enabled: false
-    # -- Applied to this dependency only, so it does not run as root when the chart does
-    securityContext:
-      container:
-        runAsNonRoot: true
-        runAsUser: 568
-        runAsGroup: 568
-        readOnlyRootFilesystem: true
-        allowPrivilegeEscalation: false
-        privileged: false
-        capabilities:
-          add: []
-          drop:
-            - ALL
-      pod:
-        fsGroup: 568
-    # -- How the dependency is provided: [operator] (default) lets CloudNativePG run it, [standalone] merges a plain PostgreSQL into the chart
-    mode: operator
-    # -- Settings of the CloudNativePG cluster, used in [operator] mode. Never merged into the chart
-    operator:
-      # -- Puts the cnpg cluster in hibernation mode
-      hibernate: false
-      # Additional Labels and annotations for all cnpg objects
-      labels: {}
-      annotations: {}
-
-      # Type of the CNPG database. Available types:
-      # * `postgres`
-      # * `postgis`
-      # * `vectors`
-      # * `vectorchord`
-      type: postgres
-
-      # Version of Postgresql to use, changes cluster naming scheme
-      # Defaults to [global.fallbackDefaults.cnpg.pgVersion], and to `16` for type `vectors`
-      # * `15`
-      # * `16`
-      # * `17`
-      # * `18`
-      # pgVersion: 18
-
-      # Cluster mode of operation. Available modes:
-      # * `standalone` - default mode. Creates new or updates an existing CNPG cluster.
-      # * `replica` - Creates a replica cluster from an existing CNPG cluster. # TODO
-      # * `recovery` - Same as standalone but creates a cluster from a backup or object store.
-      mode: standalone
-
-      # Database cluster configuration
-      cluster:
-        # Additional Labels and annotations for cnpg cluster
-        labels: {}
-        annotations: {}
-        # Additional environment variables to set on all pods created in the cluster
-        env: {}
-        envFrom: {}
-
-        # Number of instances
-        instances: 2
-
-        # set to true on single-node clusters to allow PVCs to be kept on instance restart
-        singleNode: false
-
-        ## set to configure the skipEmptyWalArchiveCheck annotation
-        # skipEmptyWalArchiveCheck: true
-        # # -- storage size for the data pvc's
-        # # Follows the same spec as .Values.Persistence type=PVC
-        # storage:
-        #   size: "256Gi"
-        # # -- storage size for the wal pvc's
-        # # Follows the same spec as .Values.Persistence type=PVC
-        # walStorage:
-        #   size: "256Gi"
-        # -- Gets scaled to 0 if hibernation is true
-        ## See .Values.resources for more info
-        # resources:
-
-        # Method to follow to upgrade the primary server during a rolling update procedure, after all replicas have been
-        # successfully updated. It can be switchover (default) or in-place (restart).
-        primaryUpdateMethod: switchover
-
-        # Strategy to follow to upgrade the primary server during a rolling update procedure, after all replicas have been
-        # successfully updated: it can be automated (unsupervised - default) or manual (supervised)
-        # Example of rolling update strategy:
-        # - unsupervised: automated update of the primary once all
-        #                 replicas have been upgraded (default)
-        # - supervised: requires manual supervision to perform
-        #               the switchover of the primary
-        # -- change to supervised to disable unsupervised updates
-        primaryUpdateStrategy: unsupervised
-
-        # The instances' log level, one of the following values: error, warning, info (default), debug, trace
-        logLevel: info
-
-        # When this option is enabled, the operator will use the SuperuserSecret to update the postgres user password.
-        # If the secret is not present, the operator will automatically create one.
-        # When this option is disabled, the operator will ignore the SuperuserSecret content, delete it when automatically created,
-        # and then blank the password of the postgres user by setting it to NULL.
-
-        # enableSuperuserAccess: true
-
-        # Configuration of the PostgreSQL server
-        # See: https://cloudnative-pg.io/documentation/current/api_reference/#PostgresConfiguration
-        postgresql:
-
-        # BootstrapInitDB is the configuration of the bootstrap process when initdb is used
-        # See: https://cloudnative-pg.io/documentation/current/bootstrap/
-        # See: https://cloudnative-pg.io/documentation/current/api_reference/#bootstrapinitdb
-        initdb: {}
-        #   postInitSQL:
-        #     - CREATE EXTENSION IF NOT EXISTS vector;
-        #   postInitApplicationSQL:
-        #     - CREATE EXTENSION IF NOT EXISTS someextension;
-      # -- set to enable prometheus metrics
-      monitoring:
-        enablePodMonitor: false
-        disableDefaultQueries: false
-        customQueries: []
-        #   - name: "pg_cache_hit_ratio"
-        #     expandObjectName: true
-        #     key: "custom-key" (defaults to "custom-queries")
-        #     query: "SELECT current_database() as datname, sum(heap_blks_hit) / (sum(heap_blks_hit) + sum(heap_blks_read)) as ratio FROM pg_statio_user_tables;"
-        #     metrics:
-        #       - datname:
-        #           usage: "LABEL"
-        #           description: "Name of the database database"
-        #       - ratio:
-        #           usage: GAUGE
-        #           description: "Cache hit ratio"
-      # Recovery settings if the chosen cluster mode is `recovery`.
-      recovery:
-        ##
-        # Backup Recovery Method
-        # Available recovery methods:
-        # * `object_store` - Recovers a CNPG cluster from a barman object store (PITR supported).
-        method: object_store
-        ## set a revision to append to the serverName, so restore and backup use a different archive. Must be a string.
-        ## Required when cluster.skipEmptyWalArchiveCheck is false and both use the same archive.
-        # revision: "1"
-
-        # override serverName in recovery object
-        serverName: ""
-
-        ## Point in time recovery target. Specify one of the following:
-        pitrTarget:
-          # Time in RFC3339 format
-          time: ""
-
-        # Overrides the provider specific default path. Defaults to:
-        # S3: s3://<bucket><path>
-        # Azure: https://<storageAccount>.<serviceName>.core.windows.net/<clusterName><path>
-        # Google: gs://<bucket><path>
-        destinationPath: ""
-
-        # Configures the sidecar of the recovery job.
-        # See: https://cloudnative-pg.io/plugin-barman-cloud/docs/plugin-barman-cloud.v1/#instancesidecarconfiguration
-        # instanceSidecarConfiguration: {}
-
-      # Database cluster backup configuration
-      backups:
-        # You need to configure backups manually, so backups are disabled by default.
-        enabled: false
-
-        encryption:
-          enabled: false
-        ## set a revision to append to the serverName, so restore and backup use a different archive. Must be a string.
-        ## Required when cluster.skipEmptyWalArchiveCheck is false and both use the same archive.
-        # revision: "1"
-
-        # override serverName in the object store
-        serverName: ""
-
-        # Overrides the provider specific default path. Defaults to:
-        # S3: s3://<bucket><path>
-        # Azure: https://<storageAccount>.<serviceName>.core.windows.net/<clusterName><path>
-        # Google: gs://<bucket><path>
-        destinationPath: ""
-
-        # default: prefer-standby, other option primary
-        target: ""
-
-        # name of credentials in .Values.Credentials
-        credentials: ""
-
-        scheduledBackups:
-          - name: daily-backup
-            schedule: "0 0 0 * * *"
-            backupOwnerReference: self
-            immediate: true
-            suspend: false
-
-        retentionPolicy: "30d"
-
-        # Configures the sidecar of the instance pods.
-        # See: https://cloudnative-pg.io/plugin-barman-cloud/docs/plugin-barman-cloud.v1/#instancesidecarconfiguration
-        # instanceSidecarConfiguration:
-        #   resources:
-        #     requests:
-        #       cpu: 50m
-        #       memory: 128Mi
-
-        # - Manual list of backups
-        manualBackups: []
-        #   - name: today
-        #     labels: {}
-        #     annotations: {}
-        #   - name: beforeUpgrade
-        #     labels: {}
-        #     annotations: {}
-
-      # Database cluster PgBouncer configuration
-      pooler:
-        enabled: false
-        # -- enable to create extra pgbouncer for readonly access
-        createRO: false
-        poolMode: session
-        # -- Gets scaled to 0 if hibernation is true
-        instances: 2
-        # parameters:
-        #   max_client_conn: "1000"
-        #   default_pool_size: "25"
-        labels: {}
-        annotations: {}
-    # -- Settings of the dependency itself, never merged into the chart. The user, database and password are used by both modes
-    # [creds] holds the connection details written by the library, in both modes (eg [creds.complete], [creds.plainhost], [creds.jdbc])
-    depconfig:
-      password: "PLACEHOLDERPASSWORD"
-      postgresqlUsername: "app"
-      postgresqlDatabase: "app"
-      creds: {}
-    workload:
-      main:
-        # The dependency itself never waits for a database
-        dbWait: false
-        replicas: 1
-        type: StatefulSet
-        strategy: RollingUpdate
-        podSpec:
-          containers:
-            main:
-              # The image is defined on the root of the values
-              imageSelector: postgresql18Image
-              env:
-                POSTGRES_USER: "{{ .Values.dependencies.postgresql.depconfig.postgresqlUsername }}"
-                POSTGRES_DB: "{{ .Values.dependencies.postgresql.depconfig.postgresqlDatabase }}"
-                POSTGRES_PASSWORD:
-                  secretKeyRef:
-                    expandObjectName: false
-                    name: '{{ printf "%s-%s" .Release.Name "postgresqlcreds" }}'
-                    key: postgresql-password
-              probes:
-                liveness:
-                  enabled: true
-                  type: exec
-                  # The user and database are passed, without them the server logs a failed login for every probe
-                  command: &postgresqlProbeCommand
-                    - /bin/sh
-                    - -c
-                    - pg_isready -h 127.0.0.1 -p 5432 -U "${POSTGRES_USER}" -d "${POSTGRES_DB}"
-                readiness:
-                  enabled: true
-                  type: exec
-                  command: *postgresqlProbeCommand
-                startup:
-                  enabled: true
-                  type: exec
-                  command: *postgresqlProbeCommand
+    image:
+      repository: postgres
+      pullPolicy: IfNotPresent
+      tag: "16-alpine"
     service:
-      main:
-        ports:
-          main:
-            protocol: tcp
-            port: 5432
-            targetPort: 5432
+      port: 5432
+    auth:
+      username: prowlarr
+      # Password for local testing only. Prefer existingSecret in production.
+      password: ""
+      # Existing Secret containing passwordKey.
+      existingSecret: ""
+      passwordKey: db-password
+      database: prowlarr-main
+      # Second database for application logs, created on first initialisation.
+      logDatabase: prowlarr-log
     persistence:
-      data:
-        mountPath: /config
-  memcached:
-    enabled: false
-    # -- Applied to this dependency only, so it does not run as root when the chart does
-    securityContext:
-      container:
-        runAsNonRoot: true
-        runAsUser: 568
-        runAsGroup: 568
-        readOnlyRootFilesystem: true
-        allowPrivilegeEscalation: false
-        privileged: false
-        capabilities:
-          add: []
-          drop:
-            - ALL
-      pod:
-        fsGroup: 568
-    workload:
-      main:
-        replicas: 1
-        type: Deployment
-        strategy: RollingUpdate
-        podSpec:
-          containers:
-            main:
-              # The image is defined on the root of the values
-              imageSelector: memcachedImage
-    service:
-      main:
-        ports:
-          main:
-            protocol: tcp
-            port: 11211
-            targetPort: 11211
-  mongodb:
-    enabled: false
-    # -- Applied to this dependency only, so it does not run as root when the chart does
-    securityContext:
-      container:
-        runAsNonRoot: true
-        runAsUser: 568
-        runAsGroup: 568
-        readOnlyRootFilesystem: true
-        allowPrivilegeEscalation: false
-        privileged: false
-        capabilities:
-          add: []
-          drop:
-            - ALL
-      pod:
-        fsGroup: 568
-    # -- Settings of the dependency itself, never merged into the chart
-    depconfig:
-      password: "PLACEHOLDERPASSWORD"
-      rootPassword: "PLACEHOLDERROOTPASSWORD"
-      mongodbUsername: "test"
-      mongodbDatabase: "test"
-    workload:
-      main:
-        replicas: 1
-        type: StatefulSet
-        strategy: RollingUpdate
-        podSpec:
-          containers:
-            main:
-              # The image is defined on the root of the values
-              imageSelector: mongodbImage
-              env:
-                MONGODB_USERNAME: "{{ .Values.dependencies.mongodb.depconfig.mongodbUsername }}"
-                MONGODB_DATABASE: "{{ .Values.dependencies.mongodb.depconfig.mongodbDatabase }}"
-                MONGODB_PASSWORD:
-                  secretKeyRef:
-                    expandObjectName: false
-                    name: '{{ printf "%s-%s" .Release.Name "mongodbcreds" }}'
-                    key: mongodb-password
-                MONGODB_ROOT_PASSWORD:
-                  secretKeyRef:
-                    expandObjectName: false
-                    name: '{{ printf "%s-%s" .Release.Name "mongodbcreds" }}'
-                    key: mongodb-root-password
-              probes:
-                liveness:
-                  type: exec
-                  command: &mongodbProbeCommand
-                    - mongosh
-                    - --quiet
-                    - --norc
-                    - --host
-                    - 127.0.0.1
-                    - --eval
-                    - "db.runCommand({ ping: 1 })"
-                readiness:
-                  type: exec
-                  command: *mongodbProbeCommand
-                startup:
-                  type: exec
-                  command: *mongodbProbeCommand
-    service:
-      main:
-        ports:
-          main:
-            protocol: tcp
-            port: 27017
-            targetPort: 27017
-    persistence:
-      data:
-        mountPath: /config
-  valkey:
-    enabled: false
-    # -- Applied to this dependency only, so it does not run as root when the chart does
-    securityContext:
-      container:
-        runAsNonRoot: true
-        runAsUser: 568
-        runAsGroup: 568
-        readOnlyRootFilesystem: true
-        allowPrivilegeEscalation: false
-        privileged: false
-        capabilities:
-          add: []
-          drop:
-            - ALL
-      pod:
-        fsGroup: 568
-    # -- How the dependency is provided: [standalone] merges it into the chart, [operator] spawns a ValkeyCluster for the valkey-operator instead (its objects are not merged)
-    mode: standalone
-    # -- Settings of the ValkeyCluster (valkey-operator), only used when [mode] is [operator]. Never merged into the chart
-    # The credentials stay in [depconfig], the default user of the cluster uses the password of the credentials secret
-    # The host and port come from the Service the operator creates ([valkey-<release>-<chart>-valkey], 6379), [service] is ignored
-    # The nodes use the same image as the standalone mode, [valkeyImage]
-    operator:
-      # -- Number of shards (primaries) of the cluster, at least 1
-      shards: 1
-      # -- Number of replicas per shard, 0 for none
-      replicas: 0
-      # -- Image of the nodes, on the root of the values
-      imageSelector: valkeyImage
-      # -- Workload of every node [StatefulSet|Deployment], can not be changed after creation
-      workloadType: StatefulSet
-      # -- Valkey configuration directives (valkey.conf), eg [maxmemory-policy: allkeys-lru]
-      config: {}
-      # -- Resources of the Valkey containers, defaults to the resources of the chart
-      resources: {}
-      # -- Persistence of the nodes, requires [workloadType: StatefulSet]. Can not be added or removed after creation
-      persistence:
-        enabled: true
-        # -- Size of the volume of every node, defaults to [global.fallbackDefaults.vctSize]
-        size: ""
-        # -- Storage class of the volumes, defaults to [global.fallbackDefaults.storageClass]
-        storageClass: ""
-        # -- [retain] (bool) is not set by default, so the volumes follow [global.fallbackDefaults.pvcRetain]
-      # -- Metrics exporter sidecar of every pod
-      exporter:
-        enabled: true
-        # -- Image of the exporter, on the root of the values
-        imageSelector: valkeyExporterImage
-        args: []
-        resources: {}
-        securityContext: {}
-      # -- Scheduling of the pods (tolerations, nodeSelector, affinity, topologySpreadConstraints, priorityClassName, node and zone spreading and pinning)
-      scheduling: {}
-      # -- PodDisruptionBudget managed by the operator, [mode] is [Cluster] or [Disabled]
-      podDisruptionBudget:
-        mode: Cluster
-      # -- Labels and annotations of every pod
-      podMetadata:
-        labels: {}
-        annotations: {}
-      # -- Names of the secrets used to pull the images
-      imagePullSecrets: []
-      # -- Overrides of the security context of the pods, defaults to the one of the chart
-      podSecurityContext: {}
-      # -- Name of an existing ServiceAccount for the pods
-      serviceAccountName: ""
-      # -- Grace period of the pods in seconds, the operator calculates it when unset
-      terminationGracePeriodSeconds: null
-      # -- Patches of the containers of the pods (strategic merge patch, by name), or additional containers
-      containers: []
-      # -- Networking of the cluster, TLS is not supported
-      networking:
-        # -- Domain of the Kubernetes cluster, defaults to [cluster.local]
-        clusterDomain: ""
-        discovery:
-          # -- How the nodes announce themselves [IP|Hostname], Hostname requires [workloadType: StatefulSet]
-          preferredEndpointType: ""
-      # -- Additional users of the cluster, see the valkey-operator docs. The [default] user is always managed, an item named [default] overrides its settings
-      users: []
-      # -- Labels of the ValkeyCluster
-      labels: {}
-      # -- Annotations of the ValkeyCluster
-      annotations: {}
-    # -- Settings of the dependency itself, never merged into the chart
-    depconfig:
-      password: "PLACEHOLDERPASSWORD"
-    workload:
-      main:
-        replicas: 1
-        type: StatefulSet
-        strategy: RollingUpdate
-        podSpec:
-          containers:
-            main:
-              # The image is defined on the root of the values
-              imageSelector: valkeyImage
-              env:
-                VALKEY_PORT: "{{ .Values.dependencies.valkey.service.main.ports.main.port }}"
-                VALKEY_PASSWORD:
-                  secretKeyRef:
-                    expandObjectName: false
-                    name: '{{ printf "%s-%s" .Release.Name "valkeycreds" }}'
-                    key: valkey-password
-              probes:
-                liveness:
-                  type: exec
-                  command:
-                    - sh
-                    - -c
-                    - /health/ping_liveness_local.sh 2
-                readiness:
-                  type: exec
-                  command:
-                    - sh
-                    - -c
-                    - /health/ping_readiness_local.sh 2
-                startup:
-                  type: exec
-                  command:
-                    - sh
-                    - -c
-                    - /health/ping_readiness_local.sh 2
-    service:
-      main:
-        ports:
-          main:
-            protocol: tcp
-            port: 6379
-    persistence:
-      data:
-        mountPath: /config
+      enabled: true
+      storageClassName: ""
+      accessModes:
+        - ReadWriteOnce
+      size: 2Gi
+      # Immutable claim labels: pin the current template labels for existing installs.
+      claimTemplateLabels: {}
+      # Reuse a PVC created outside this chart.
+      existingClaim: ""
+    resources: {}
+    nodeSelector: {}
+    tolerations: []
+    affinity: {}
+    podSecurityContext: {}
 
+  # CloudNativePG Cluster managed by the CloudNativePG operator. Requires the
+  # operator and its CRDs (postgresql.cnpg.io/v1, operator 1.25 or newer) in
+  # the cluster. The operator generates the application password in the
+  # <cluster>-app Secret and provides failover when instances > 1.
+  cnpg:
+    enabled: false
+    # Defaults to <fullname>-cnpg. Services are <name>-rw/-ro/-r.
+    clusterName: ""
+    # PostgreSQL instances. 2 or more adds a streaming standby with automatic
+    # failover; the application still connects to the -rw primary service.
+    instances: 1
+    # PostgreSQL operand image. Pin the major version; empty uses the operator
+    # default, which can move to a newer major with operator upgrades.
+    imageName: ghcr.io/cloudnative-pg/postgresql:16
+    owner: prowlarr
+    database: prowlarr-main
+    # Second database owned by the same role, created with a CNPG Database resource.
+    logDatabase: prowlarr-log
+    storage:
+      size: 2Gi
+      storageClass: ""
+    resources: {}
+    # PostgreSQL configuration, for example parameters.max_connections.
+    postgresql: {}
+    # CNPG affinity settings (enablePodAntiAffinity, topologyKey, nodeSelector, tolerations).
+    affinity: {}
+    # Requires the Prometheus Operator PodMonitor CRD.
+    monitoring:
+      enablePodMonitor: false
+    # Cluster spec.backup (for example barmanObjectStore) and spec.plugins, passed through.
+    backup: {}
+    plugins: []
+    annotations: {}
+    # Extra Cluster spec fields merged over the generated spec (advanced).
+    spec: {}
 
-# -- List of extra objects to deploy with the release
-extraTpl: []
+  # Existing PostgreSQL server managed outside this chart. The databases and
+  # role must already exist.
+  external:
+    enabled: false
+    host: ""
+    port: 5432
+    username: ""
+    # Password for local testing only. Prefer existingSecret in production.
+    password: ""
+    # Existing Secret containing passwordKey.
+    existingSecret: ""
+    passwordKey: db-password
+    database: prowlarr-main
+    logDatabase: prowlarr-log
+
+  # Init container that waits for the chart-managed (postgresql or cnpg)
+  # database service before the application starts.
+  waitForDatabase:
+    enabled: true
+    image:
+      repository: busybox
+      tag: "1.36"
+      pullPolicy: IfNotPresent
+    securityContext: {}

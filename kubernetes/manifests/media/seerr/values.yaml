@@ -1,56 +1,313 @@
-# yaml-language-server: $schema=./values.schema.json
+replicaCount: 1
+
+# Container image. The default tag is pinned instead of using latest so chart
+# installs are repeatable.
 image:
-  repository: oci.trueforge.org/containerforge/seerr
-  tag: "3.5.2@sha256:fb003bebbc952ea27e14c954d8376429fb65f0e669bbf6fb50512d3696fe6e8e"
+  repository: ghcr.io/seerr-team/seerr
+  tag: "v3.5.2"
   pullPolicy: IfNotPresent
+
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+
+podAnnotations: {}
+podLabels: {}
+podSecurityContext: {}
+securityContext: {}
+
+# Non-secret application environment variables.
+# Optional PostgreSQL connection-pool size, newly supported in Seerr 3.3.
+# DB_POOL_SIZE: "10"
+# HOST supports IPv6 literals; leave unset for the image default.
+env:
+  TZ: Asia/Kolkata
+  PORT: "5055"
+
+# Load credentials from existing Secrets or shared ConfigMaps. Explicit env wins.
+
+  # Optional runtime configuration. Every item below is commented and has no chart
+  # default. Leave unset to retain the app/config-file setting. Values are strings.
+  # Full purpose, upstream defaults, precedence and sources: CONFIGURATION.md.
+  # HTTP bind address, IPv6 literals supported Upstream default: unset (listen on all interfaces).
+  # HOST: "0.0.0.0"
+  # Database/settings/log/cache path; mount persistent storage before changing Upstream default: config relative to /app.
+  # CONFIG_DIRECTORY: "/app/config"
+  # Application log threshold Upstream default: debug.
+  # LOG_LEVEL: "info"
+  # API key override; use an existing Secret Upstream default: generated/persisted.
+  # Secret value: supply using envFrom or a mounted Secret, not plaintext values.
+  # API_KEY: ""
+  # Database engine; postgres is external Upstream default: sqlite.
+  # DB_TYPE: "postgres"
+  # External PostgreSQL hostname Upstream default: localhost (driver default).
+  # DB_HOST: "postgresql.database.svc"
+  # External PostgreSQL TCP port Upstream default: 5432.
+  # DB_PORT: "5432"
+  # Mounted Unix socket directory, takes precedence over host/port Upstream default: unset.
+  # DB_SOCKET_PATH: "/run/postgresql"
+  # External database username from Secret Upstream default: unset.
+  # Secret value: supply using envFrom or a mounted Secret, not plaintext values.
+  # DB_USER: ""
+  # External database password from Secret Upstream default: unset.
+  # Secret value: supply using envFrom or a mounted Secret, not plaintext values.
+  # DB_PASS: ""
+  # Database name Upstream default: seerr.
+  # DB_NAME: "seerr"
+  # Maximum PostgreSQL pool connections Upstream default: 10 (driver default).
+  # DB_POOL_SIZE: "10"
+  # Pool acquisition timeout milliseconds; 0 means indefinite Upstream default: 30000.
+  # DB_CONNECT_TIMEOUT_MS: "30000"
+  # Query diagnostics; may expose sensitive data Upstream default: false.
+  # DB_LOG_QUERIES: "false"
+  # Enable PostgreSQL TLS Upstream default: false.
+  # DB_USE_SSL: "false"
+  # Verify database certificate trust; keep enabled Upstream default: true.
+  # DB_SSL_REJECT_UNAUTHORIZED: "true"
+  # Database TLS CA material (inline takes precedence over _FILE) Upstream default: unset.
+  # DB_SSL_CA: ""
+  # Mounted database TLS CA file Upstream default: unset.
+  # DB_SSL_CA_FILE: "/run/database-tls/ca.pem"
+  # Database TLS KEY material (inline takes precedence over _FILE) Upstream default: unset.
+  # Secret value: supply using envFrom or a mounted Secret, not plaintext values.
+  # DB_SSL_KEY: ""
+  # Mounted database TLS KEY file Upstream default: unset.
+  # DB_SSL_KEY_FILE: "/run/database-tls/key.pem"
+  # Database TLS CERT material (inline takes precedence over _FILE) Upstream default: unset.
+  # DB_SSL_CERT: ""
+  # Mounted database TLS CERT file Upstream default: unset.
+  # DB_SSL_CERT_FILE: "/run/database-tls/cert.pem"
+  # Legacy one-time Jellyseerr migration selector; emby only when migrating Upstream default: unset.
+  # JELLYFIN_TYPE: "emby"
+
+envFrom: []
+
+# Main HTTP service for the Seerr web UI/API.
 service:
-  main:
-    ports:
-      main:
-        port: 10241
-workload:
-  main:
-    podSpec:
-      containers:
-        main:
-          probes:
-            liveness:
-              enabled: true
-              path: /api/v1/status
-            readiness:
-              enabled: true
-              path: /api/v1/status
-            startup:
-              enabled: true
-              type: tcp
-          env:
-            PORT: "{{ .Values.service.main.ports.main.port }}"
-            # User Defined
-            # is this really needed?
-            # JELLYFIN_TYPE: ""
-            LOG_LEVEL: "info"
-            DB_TYPE: postgres
-            DB_HOST:
-              secretKeyRef:
-                expandObjectName: false
-                name: '{{ printf "%s-%s" .Release.Name "postgresqlcreds" }}'
-                key: plainhost
-            DB_PORT: "5432"
-            DB_USER: "{{ .Values.dependencies.postgresql.depconfig.postgresqlUsername }}"
-            DB_PASS:
-              secretKeyRef:
-                expandObjectName: false
-                name: '{{ printf "%s-%s" .Release.Name "postgresqlcreds" }}'
-                key: postgresql-password
-            DB_NAME: "{{ .Values.dependencies.postgresql.depconfig.postgresqlDatabase }}"
-            DB_LOG_QUERIES: "false"
+  type: ClusterIP
+  port: 5055
+  targetPort: 5055
+  portName: http
+  extraPorts: []
+
+extraContainerPorts: []
+
+# Persistent application configuration. Seerr stores its app data under
+# /app/config.
 persistence:
   config:
     enabled: true
-    mountPath: "/config"
-dependencies:
+    mountPath: /app/config
+    existingClaim: ""
+    accessModes:
+      - ReadWriteOnce
+    size: 5Gi
+    storageClassName: ""
+
+# Generic media mount support. Seerr usually talks to Jellyfin/*arr services
+# over HTTP and does not need direct media storage.
+media:
+  enabled: false
+  existingClaim: ""
+  mountPath: /vault
+  readOnly: false
+  mounts: []
+
+# Seerr usually does not need host devices, but the generic chart supports them
+# for advanced use cases.
+hostDevices:
+  enabled: false
+  devices: []
+
+# Advanced volume hooks for custom mounts that are not covered above.
+extraVolumes: []
+extraVolumeMounts: []
+
+# Optional Kubernetes Ingress for exposing the web UI/API.
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+  hosts: []
+  tls: []
+
+# Optional Gateway API HTTPRoute for exposing the web UI/API.
+# Gateway API routing. Requires Gateway API CRDs and a compatible controller.
+# Map keys (main, internal, external, etc.) are names you choose, not access policies.
+# Every enabled entry creates one HTTPRoute named <app-fullname>-<key>.
+httpRoutes:
+  main:
+    # Keep disabled until you provide Gateway references and application hostnames.
+    # Additional entries default to enabled when their enabled field is omitted.
+    enabled: false
+    # Per-route metadata, for example controller-specific annotations.
+    annotations: {}
+    # Attach this route to one or more Gateways/listeners. The Gateway must allow
+    # routes from this app's namespace. Omit namespace for a same-namespace Gateway;
+    # omit sectionName to target compatible listeners on that Gateway.
+    parentRefs: []
+    #  - name: internal-gateway
+    #    namespace: ingress
+    #    sectionName: https
+    #  - name: second-internal-gateway
+    #    namespace: ingress
+    #    sectionName: https
+    # Requests can match ANY hostname below, on ANY compatible parent above.
+    # These lists do not pair hostnames with individual Gateways by position.
+    hostnames: []
+    #  - app.internal.example.com
+    #  - app-alias.internal.example.com
+    # Match request paths/headers/methods and optionally apply Gateway API filters.
+    # Rules default to PathPrefix / when omitted. Backend references are generated
+    # from this chart's application Service and HTTP port, not supplied here.
+    rules:
+      - matches:
+          - path:
+              type: PathPrefix
+              value: /
+        # filters:
+        #   - type: RequestHeaderModifier
+        #     requestHeaderModifier:
+        #       set:
+        #         - name: X-Route
+        #           value: internal
+  # Use a separate entry when public hostnames should attach to another Gateway.
+  # external:
+  #   enabled: true
+  #   annotations: {}
+  #   parentRefs:
+  #     - name: external-gateway
+  #       namespace: ingress
+  #       sectionName: https
+  #   hostnames:
+  #     - app.example.com
+  #     - app-alias.example.com
+  #   rules:
+  #     - matches:
+  #         - path:
+  #             type: PathPrefix
+  #             value: /
+
+resources: {}
+
+livenessProbe:
+  httpGet:
+    path: /api/v1/settings/public
+    port: http
+  initialDelaySeconds: 30
+  periodSeconds: 30
+  timeoutSeconds: 5
+  failureThreshold: 3
+
+readinessProbe:
+  httpGet:
+    path: /api/v1/settings/public
+    port: http
+  initialDelaySeconds: 20
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 3
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
+
+# Database backend. Leave every section disabled to keep the built-in SQLite
+# database in /config. Enable exactly one section to use PostgreSQL instead.
+# PostgreSQL removes SQLite lock/corruption issues on network or replicated
+# storage and enables proper database backups. The application itself still
+# runs as a single replica: it schedules background jobs in-process.
+# Switching backends does not copy data; the SQLite file stays in /config, so
+# disabling PostgreSQL again returns to the previous SQLite state.
+database:
+  # Bundled single-pod PostgreSQL StatefulSet managed by this chart. Good for
+  # simple installs without a database operator.
   postgresql:
+    enabled: false
+    image:
+      repository: postgres
+      pullPolicy: IfNotPresent
+      tag: "16-alpine"
+    service:
+      port: 5432
+    auth:
+      username: seerr
+      # Password for local testing only. Prefer existingSecret in production.
+      password: ""
+      # Existing Secret containing passwordKey.
+      existingSecret: ""
+      passwordKey: db-password
+      database: seerr
+    persistence:
+      enabled: true
+      storageClassName: ""
+      accessModes:
+        - ReadWriteOnce
+      size: 2Gi
+      # Immutable claim labels: pin the current template labels for existing installs.
+      claimTemplateLabels: {}
+      # Reuse a PVC created outside this chart.
+      existingClaim: ""
+    resources: {}
+    nodeSelector: {}
+    tolerations: []
+    affinity: {}
+    podSecurityContext: {}
+
+  # CloudNativePG Cluster managed by the CloudNativePG operator. Requires the
+  # operator and its CRDs (postgresql.cnpg.io/v1, operator 1.25 or newer) in
+  # the cluster. The operator generates the application password in the
+  # <cluster>-app Secret and provides failover when instances > 1.
+  cnpg:
+    enabled: false
+    # Defaults to <fullname>-cnpg. Services are <name>-rw/-ro/-r.
+    clusterName: ""
+    # PostgreSQL instances. 2 or more adds a streaming standby with automatic
+    # failover; the application still connects to the -rw primary service.
+    instances: 1
+    # PostgreSQL operand image. Pin the major version; empty uses the operator
+    # default, which can move to a newer major with operator upgrades.
+    imageName: ghcr.io/cloudnative-pg/postgresql:16
+    owner: seerr
+    database: seerr
+    storage:
+      size: 2Gi
+      storageClass: ""
+    resources: {}
+    # PostgreSQL configuration, for example parameters.max_connections.
+    postgresql: {}
+    # CNPG affinity settings (enablePodAntiAffinity, topologyKey, nodeSelector, tolerations).
+    affinity: {}
+    # Requires the Prometheus Operator PodMonitor CRD.
+    monitoring:
+      enablePodMonitor: false
+    # Cluster spec.backup (for example barmanObjectStore) and spec.plugins, passed through.
+    backup: {}
+    plugins: []
+    annotations: {}
+    # Extra Cluster spec fields merged over the generated spec (advanced).
+    spec: {}
+
+  # Existing PostgreSQL server managed outside this chart. The databases and
+  # role must already exist.
+  external:
+    enabled: false
+    host: ""
+    port: 5432
+    username: ""
+    # Password for local testing only. Prefer existingSecret in production.
+    password: ""
+    # Existing Secret containing passwordKey.
+    existingSecret: ""
+    passwordKey: db-password
+    database: seerr
+
+  # Init container that waits for the chart-managed (postgresql or cnpg)
+  # database service before the application starts.
+  waitForDatabase:
     enabled: true
-    depconfig:
-      postgresqlUsername: seerr
-      postgresqlDatabase: seerr
+    image:
+      repository: busybox
+      tag: "1.36"
+      pullPolicy: IfNotPresent
+    securityContext: {}

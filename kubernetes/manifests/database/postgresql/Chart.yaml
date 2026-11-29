@@ -1,39 +1,50 @@
-annotations:
-  category: Database
-  images: |
-    - name: os-shell
-      image: docker.io/bitnami/os-shell:12-debian-12-r47
-    - name: postgres-exporter
-      image: docker.io/bitnami/postgres-exporter:0.17.1-debian-12-r12
-    - name: postgresql
-      image: docker.io/bitnami/postgresql:17.5.0-debian-12-r16
-  licenses: Apache-2.0
-  tanzuCategory: service
+# SPDX-License-Identifier: Apache-2.0
 apiVersion: v2
-appVersion: 17.5.0
-dependencies:
-- name: common
-  repository: oci://registry-1.docker.io/bitnamicharts
-  tags:
-  - bitnami-common
-  version: 2.x.x
-description: PostgreSQL (Postgres) is an open source object-relational database known
-  for reliability and data integrity. ACID-compliant, it supports foreign keys, joins,
-  views, triggers and stored procedures.
-home: https://bitnami.com
-icon: https://dyltqmyl993wv.cloudfront.net/assets/stacks/postgresql/img/postgresql-stack-220x234.png
-keywords:
-- postgresql
-- postgres
-- database
-- sql
-- replication
-- cluster
-maintainers:
-- name: Broadcom, Inc. All Rights Reserved.
-  url: https://github.com/bitnami/charts
 name: postgresql
+description: PostgreSQL for Kubernetes with explicit standalone and replication modes
+type: application
+version: 2.2.2
+appVersion: "19.0"
+kubeVersion: ">=1.26.0-0"
+maintainers:
+  - name: helmforgedev
+  - name: mberlofa
+keywords:
+  - postgresql
+  - postgres
+  - database
+  - replication
+home: https://helmforge.dev
 sources:
-- https://github.com/bitnami/charts/tree/main/bitnami/postgresql
-version: 16.7.16
-
+  - https://github.com/helmforgedev/charts
+  - https://hub.docker.com/_/postgres
+icon: https://helmforge.dev/icons/charts/postgresql.png
+annotations:
+  artifacthub.io/changes: |
+    - kind: changed
+      description: "update upstream image to 19.0-trixie (#2342)"
+  artifacthub.io/maintainers: |
+    - name: HelmForge
+      email: berlofa@helmforge.dev
+    - name: Maicon Berlofa
+      email: maicon.berloffa@gmail.com
+  artifacthub.io/alternativeName: "postgres"
+  helmforge.dev/maturity: stable
+  helmforge.dev/signed: gpg+cosign
+  artifacthub.io/signKey: |
+    fingerprint: 6748042FBAD8C2E11C65E564170D55148EB88A9D
+    url: https://repo.helmforge.dev/pgp-public-key.asc
+  helmforge.dev/repository: https://repo.helmforge.dev
+  artifacthub.io/license: Apache-2.0
+  artifacthub.io/category: database
+  artifacthub.io/links: |
+    - name: Official Website
+      url: https://www.postgresql.org
+    - name: Documentation
+      url: https://helmforge.dev/docs/charts/postgresql
+    - name: Source
+      url: https://github.com/helmforgedev/charts/tree/main/charts/postgresql
+    - name: support
+      url: https://github.com/helmforgedev/charts/issues
+  artifacthub.io/recommendations: |
+    - url: https://artifacthub.io/packages/helm/helmforge/metabase

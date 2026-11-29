@@ -1,56 +1,25 @@
-annotations:
-  artifacthub.io/category: integration-delivery
-  artifacthub.io/license: BUSL-1.1
-  artifacthub.io/links: |-
-    - name: support
-    url: https://discord.com/invite/tVsPTHWTtr
-  truecharts.org/train: library
-  trueforge.org/category: unsorted
-  trueforge.org/max_helm_version: "4.1"
-  trueforge.org/max_kubernetes_version: 1.35.0
-  trueforge.org/min_helm_version: "3.14"
-  trueforge.org/train: library
 apiVersion: v2
-appVersion: 1.12.0
-dependencies: []
-deprecated: false
-description: Function library for TrueCharts
-home: https://truecharts.org/charts/library/common
-icon: https://truecharts.org/img/hotlink-ok/chart-icons/common.webp
-keywords:
-  - truecharts
-  - library-chart
-  - common
-kubeVersion: '>=1.33.0-0'
-maintainers:
-  - name: TrueCharts
-    email: info@truecharts.org
-    url: https://truecharts.org
-name: common
+name: sonarr
+description: Deploys Sonarr TV automation on Kubernetes
+type: application
+icon: https://raw.githubusercontent.com/selfhst/icons/main/png/sonarr.png
+version: 0.4.0
+appVersion: "4.0.20"
+home: https://sonarr.tv
 sources:
-  - https://ghcr.io/cloudnative-pg/postgis
-  - https://ghcr.io/cloudnative-pg/postgresql
-  - https://ghcr.io/tensorchord/cloudnative-pgvecto.rs
-  - https://ghcr.io/tensorchord/cloudnative-vectorchord
-  - https://github.com/trueforge-org/containers/tree/main/apps/clickhouse
-  - https://github.com/trueforge-org/containers/tree/main/apps/code-server
-  - https://github.com/trueforge-org/containers/tree/main/apps/gluetun
-  - https://github.com/trueforge-org/containers/tree/main/apps/kubectl
-  - https://github.com/trueforge-org/containers/tree/main/apps/mariadb
-  - https://github.com/trueforge-org/containers/tree/main/apps/mariadb-client
-  - https://github.com/trueforge-org/containers/tree/main/apps/memcache
-  - https://github.com/trueforge-org/containers/tree/main/apps/mongodb
-  - https://github.com/trueforge-org/containers/tree/main/apps/mongosh
-  - https://github.com/trueforge-org/containers/tree/main/apps/netshoot
-  - https://github.com/trueforge-org/containers/tree/main/apps/postgresql
-  - https://github.com/trueforge-org/containers/tree/main/apps/postgresql-client
-  - https://github.com/trueforge-org/containers/tree/main/apps/redis-exporter
-  - https://github.com/trueforge-org/containers/tree/main/apps/tailscale
-  - https://github.com/trueforge-org/containers/tree/main/apps/ubuntu
-  - https://github.com/trueforge-org/containers/tree/main/apps/valkey
-  - https://github.com/trueforge-org/containers/tree/main/apps/valkey-tools
-  - https://github.com/trueforge-org/containers/tree/main/apps/whoami
-  - https://github.com/trueforge-org/truecharts/tree/master/charts/library/common
-  - https://hub.docker.com/_/
-type: library
-version: 32.9.0
+  - https://github.com/Sonarr/Sonarr
+  - https://docs.linuxserver.io/images/docker-sonarr/
+keywords:
+  - sonarr
+  - tv
+  - media
+  - postgresql
+annotations:
+  artifacthub.io/license: MIT
+  artifacthub.io/images: |
+    - name: sonarr
+      image: lscr.io/linuxserver/sonarr:4.0.20
+    - name: postgresql
+      image: postgres:16-alpine
+maintainers:
+  - name: harish2k01

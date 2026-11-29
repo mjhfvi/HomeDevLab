@@ -20,13 +20,13 @@ commonLabels:
   app.helmfile.io/chart: '{{ .Release.Name }}'
   app.helmfile.io/version: '{{ .Release.ChartVersion }}'
 repositories:
-  - name: skyhook
-    url: https://skyhook-io.github.io/helm-charts
+  - name: sonarr
+    url: https://charts.harish2k01.in
     oci: false
 releases:
-  - name: radar
-    namespace: dashboard
-    chart: skyhook/{{ .Release.Name }}
-    version: 1.18.3
+  - name: sonarr
+    namespace: media
+    chart: '{{ .Release.Name }}/{{ .Release.Name }}'
+    version: 0.4.0
     values:
       - ../../../manifests/{{ .Release.Namespace }}/{{ .Release.Name }}/values.yaml

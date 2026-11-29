@@ -1,8 +1,35 @@
 ---
 
 fileignoreconfig:
-- filename: .jenkins/api/jenkins_add_job.py
-  checksum: c7347cfd446c9ece508a7b9dd759af7e7f391fd97712972dec426b4a5b2cb580
-- filename: .jenkins/api/Pipeline_Build_Docker_config.xml
-  checksum: 9792d3412eea0f674e1a596f77c992b0883f99a5234e4e36c4b0fedd6bb93299
+
+- filename: kubernetes/manifests/database/postgresql/Chart.yaml
+  checksum: 5f19068448913955b789024c0e3048929441683c608c71a15ac122971959bc86
+- filename: kubernetes/manifests/media/qbittorrent/values.yaml
+  checksum: 9634d85ba02c3b309ae30f1a70dd120fad0199872801fdb0008991fa467b8d80
+- filename: kubernetes/manifests/tools/k8s-debug-pod/values.yaml
+  checksum: a9b8318d4fd617c3fa49163793eec33749f3c138b0113bf780ea4a884c76828a
+- filename: kubernetes/manifests/media/qbittorrent/values.example.yaml
+  checksum: f0a23f4ad460300aca393e41b27599966767413e16719c6b528d9e1316b9bf82
+- filename: kubernetes/manifests/tools/k8s-debug-pod/values.example.yaml
+  checksum: 5def14897a258260936c573a448b8b79108b27dad54e6b673e44dcfb7415b901
+- filename: kubernetes/manifests/media/seerr/values.yaml
+  checksum: 3321f5ccae974f64f751c25754233e3d083794712163c6dd8b73b36e124a6103
+- filename: kubernetes/manifests/media/flaresolverr/values.example.yaml
+  checksum: e94e5bc54c29b706fe49d31b71a19311ff3e76ca3a8d5b39a0d885662303481c
+- filename: kubernetes/manifests/media/flaresolverr/values.yaml
+  checksum: 2e3e1586ab9c3cb2ca21fd53ef4226b822ab7a80a7f2fe40a77ea3e1e40f5f86
+- filename: kubernetes/manifests/media/sonarr/values.example.yaml
+  checksum: c9f805f9c7bdd89c39c33a4561ba3311fe2090439eba2303059c517f55abd5d0
+- filename: kubernetes/manifests/media/sonarr/values.yaml
+  checksum: 86e11d4d7a97e305b31c6bf2ac42960f2c6824249809b308bcaa464067412d16
+- filename: kubernetes/manifests/media/prowlarr/values.example.yaml
+  checksum: 8ecbafbab2b2cf93460b25ae61bb6e8a55b9c724be5be48f178244049fa8abbd
+- filename: kubernetes/manifests/media/prowlarr/values.yaml
+  checksum: 17011dc41b491b1210d97b0c1e1069fb366eb9f6d8e0f31557f8c2bec81c6d42
+- filename: kubernetes/manifests/media/radarr/values.yaml
+  checksum: da24ae9ed8d84168c475d527e29e1485fdb6e1d097a96b3286e957d819609bc0
+- filename: kubernetes/manifests/media/seerr/values.example.yaml
+  checksum: bb1e0ac2d6162ab6b5a2d4fd6227ef1831285d72bce9367bd6ac624e5db613a6
+- filename: kubernetes/manifests/media/radarr/values.example.yaml
+  checksum: ac30ae1b4915f6f0a44d5a1f42d13ed6ffc02037c4dda8fa87ac03159bdb4084
 version: "1.0"

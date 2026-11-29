@@ -1,25 +1,22 @@
----
 apiVersion: v2
-# renovate: image=ghcr.io/home-operations/qbittorrent
-appVersion: 5.2.2
-description: qBittorrent is a cross-platform free and open-source BitTorrent client
 name: qbittorrent
-version: 14.5.0
-kubeVersion: '>=1.32.0'
-keywords: [qbittorrent, torrrent]
-home: https://github.com/k8s-home-lab/helm-charts/tree/master/charts/stable/qbittorrent
-icon: https://cloud.githubusercontent.com/assets/14862437/23586868/89ef2922-01c4-11e7-869c-52aafcece17f.png
+description: Deploys qBittorrent on Kubernetes
+type: application
+icon: https://raw.githubusercontent.com/selfhst/icons/main/png/qbittorrent.png
+version: 0.3.2
+appVersion: "5.3.0"
+home: https://www.qbittorrent.org
 sources:
   - https://github.com/qbittorrent/qBittorrent
-  - https://github.com/home-operations/containers
-maintainers:
-  - name: k8s-home-lab
-    email: admin@aste.tools
-dependencies:
-  - name: common
-    repository: https://k8s-home-lab.github.io/helm-charts/
-    version: 4.5.5
+  - https://docs.linuxserver.io/images/docker-qbittorrent/
+keywords:
+  - qbittorrent
+  - torrent
+  - media
 annotations:
-  artifacthub.io/changes: |-
-    - kind: changed
-      description: Applied minor update of image ghcr.io/home-operations/qbittorrent to 5.2.2
+  artifacthub.io/license: MIT
+  artifacthub.io/images: |
+    - name: qbittorrent
+      image: lscr.io/linuxserver/qbittorrent:5.3.0
+maintainers:
+  - name: harish2k01
