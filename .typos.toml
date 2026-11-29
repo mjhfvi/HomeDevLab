@@ -19,6 +19,7 @@ Fo = "Fo"
 ba = "ba"
 aks = "aks"
 exportfs = "exportfs"
+flattern = "flattern"
 
 [default.extend-identifiers]
 #datas = "datas"

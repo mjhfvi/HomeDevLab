@@ -1,32 +1,8 @@
 ---
 
 fileignoreconfig:
-- filename: kubernetes/manifests/media/seerr/values.example.yaml
-  checksum: fa655ee2bf456a70ffaa629ca52a3c88658ac6f5aae8b57cef6779322d86179b
-- filename: kubernetes/manifests/media/radarr/values.example.yaml
-  checksum: 0a4af626bdfb3ccff6fa15f88f7fcb1172fb68e0921f5e74c16ab93ea2de33ca
-- filename: kubernetes/manifests/media/radarr/values.yaml
-  checksum: a9aee60a7f18b2206b42edfe64331a126f806add5f89b90a1f1b8b236d3d6176
-- filename: kubernetes/manifests/media/seerr/values.yaml
-  checksum: 71a42478666fbfda80f1d165933e47f6345c7c27e46a41a1a8652368e999b82c
-- filename: kubernetes/manifests/media/recyclarr/values.example.yaml
-  checksum: c4a2a97d9366a9282d860011b92842c9fbd525409e127d2f7d9cf28e2af590a5
-- filename: kubernetes/manifests/infrastructure/smtp-relay/values.yaml
-  checksum: a2f4414476643d26a5f6629821d690b42e5da870929ac25fd0e376633c5ae5af
-- filename: kubernetes/manifests/media/recyclarr/values.yaml
-  checksum: 16b45f85ab687aa98a2c412f62c771eeabc2c0efa9d364bd91544a83492ed868
-- filename: kubernetes/manifests/media/profilarr/values.example.yaml
-  checksum: 2a27ab1bdf618c001ea7f0f0173cb3d1a42d3bae6e7e4f0f14df3b1660e1e219
-- filename: kubernetes/manifests/media/sonarr/values.example.yaml
-  checksum: ed8416dc539b6ee8b8fed9e65a6105a185c32863582b52746a4bb5875b486e35
-- filename: kubernetes/manifests/media/prowlarr/values.yaml
-  checksum: 3115e96909ca57e7c858819d571d52da7d5425b33b6abcc620b876e4fa1baa06
-- filename: kubernetes/manifests/media/sonarr/values.yaml
-  checksum: 6b1e8606ee910b92a96772e98dc6313adb5b28a20601b0b67476a31ec16debee
-- filename: kubernetes/manifests/media/prowlarr/values.example.yaml
-  checksum: 2a8b3867e6e1296094bbf59da4801ddb759e1904f24164fac4fc2426edf5becc
-- filename: kubernetes/manifests/media/profilarr/values.yaml
-  checksum: 5ca63d00c00fb41a509111c331e74eea03e2681e67b3539b1fdfe1159e3d7d32
-- filename: kubernetes/manifests/media/jellyfin/configuration/database.xml
-  checksum: 6befe8cd91d17c43de50839b00b48ea77fb07ff3d4dcdfcd655927ccf4afaf08
+- filename: .jenkins/api/jenkins_add_job.py
+  checksum: c7347cfd446c9ece508a7b9dd759af7e7f391fd97712972dec426b4a5b2cb580
+- filename: .jenkins/api/Pipeline_Build_Docker_config.xml
+  checksum: 9792d3412eea0f674e1a596f77c992b0883f99a5234e4e36c4b0fedd6bb93299
 version: "1.0"
