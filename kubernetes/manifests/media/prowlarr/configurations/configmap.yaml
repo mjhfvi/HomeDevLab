@@ -1,0 +1,26 @@
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: prowlarr-configuration
+  namespace: infra
+  labels:
+    app.kubernetes.io/instance: prowlarr
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: prowlarr
+data:
+  # Server settings
+  PROWLARR__SERVER__PORT: "9696"
+  PROWLARR__SERVER__URLBASE: /prowlarr
+  # Logging
+  PROWLARR__LOG__LEVEL: info
+  # Authentication
+  PROWLARR__AUTH__METHOD: Forms
+  PROWLARR__AUTH__REQUIRED: Enabled
+  # PostgreSQL (optional - replaces SQLite)
+  PROWLARR__POSTGRES__HOST: postgres
+  PROWLARR__POSTGRES__PORT: "5432"
+  PROWLARR__POSTGRES__USER: prowlarr
+  PROWLARR__POSTGRES__MAINDB: prowlarr-main
+  PROWLARR__POSTGRES__LOGDB: prowlarr-log
+  PROWLARR__POSTGRES__PASSWORD:

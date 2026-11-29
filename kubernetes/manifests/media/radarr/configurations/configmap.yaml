@@ -1,0 +1,26 @@
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: radarr-configuration
+  namespace: infra
+  labels:
+    app.kubernetes.io/instance: radarr
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: radarr
+data:
+  # Server settings
+  RADARR__SERVER__PORT: "7878"
+  RADARR__SERVER__URLBASE: /radarr
+  # Logging
+  RADARR__LOG__LEVEL: info
+  # Authentication
+  RADARR__AUTH__METHOD: Forms
+  RADARR__AUTH__REQUIRED: Enabled
+  # PostgreSQL (optional - replaces SQLite)
+  RADARR__POSTGRES__HOST: postgres
+  RADARR__POSTGRES__PORT: "5432"
+  RADARR__POSTGRES__USER: radarr
+  RADARR__POSTGRES__MAINDB: radarr-main
+  RADARR__POSTGRES__LOGDB: radarr-log
+  RADARR__POSTGRES__PASSWORD:
