@@ -6,10 +6,11 @@
   "debug.onTaskErrors": "debugAnyway",
   // ========== Editor ==========
   "diffEditor.ignoreTrimWhitespace": false,
+  "editor.wordWrap": "off",
   "editor.wordSeparators": "`~!@#%^&*()=+[{]}\\|;:'\",.<>/?",
   "editor.find.addExtraSpaceOnTop": false,
   "editor.inlineSuggest.enabled": true,
-  "editor.multiCursorModifier": "ctrlCmd",
+  // "editor.multiCursorModifier": "ctrlCmd",
   // "editor.suggestSelection": "first",
   "editor.tabSize": 2,
   "editor.unicodeHighlight.invisibleCharacters": false,

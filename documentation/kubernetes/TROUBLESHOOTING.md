@@ -19,10 +19,9 @@
 ## Delete namespace with finalizer stuck
 
 ```bash
-NAMESPACE=k8tz
-kubectl get namespace $NAMESPACE -o json > $NAMESPACE.json
-sed -i -e 's/"kubernetes"//' $NAMESPACE.json
-kubectl replace --raw "/api/v1/namespaces/$NAMESPACE/finalize" -f ./$NAMESPACE.json
+NAMESPACE="namespace"
+kubectl get ns "$NAMESPACE" -o json | jq 'del(.spec.finalizers)' | kubectl replace --raw "/api/v1/namespaces/$NAMESPACE/finalize" -f -
+
 ```
 
 # make sure the kubectl is running
