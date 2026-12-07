@@ -27,6 +27,6 @@ releases:
   - name: seerr
     namespace: media
     chart: '{{ .Release.Name }}/{{ .Release.Name }}'
-    version: 3.7.0
+    version: 0.4.0
     values:
       - ../../../manifests/{{ .Release.Namespace }}/{{ .Release.Name }}/values.yaml

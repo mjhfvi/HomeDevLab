@@ -29,4 +29,5 @@ releases:
     chart: '{{ .Release.Name }}/{{ .Release.Name }}'
     version: 0.5.0
     values:
+      - ../../../manifests/{{ .Release.Namespace }}/{{ .Release.Name }}/configurations/configmap.yaml
       - ../../../manifests/{{ .Release.Namespace }}/{{ .Release.Name }}/values.yaml

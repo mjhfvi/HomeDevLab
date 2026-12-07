@@ -25,9 +25,10 @@ repositories:
     oci: false
 releases:
   - name: postgresql
-    namespace: database
+    namespace: security  # database
     chart: helmforge/{{ .Release.Name }}
     version: 2.1.1
     values:
-      - ../../../manifests/{{ .Release.Namespace }}/{{ .Release.Name }}/configurations/credentials.yaml
-      - ../../../manifests/{{ .Release.Namespace }}/{{ .Release.Name }}/values.yaml
+      # - ../../../manifests/{{ .Release.Namespace }}/{{ .Release.Name }}/configurations/credentials.yaml
+      - ../../../manifests/database/{{ .Release.Name }}/values.yaml
+      # - ../../../manifests/{{ .Release.Namespace }}/{{ .Release.Name }}/values.yaml

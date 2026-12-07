@@ -21,12 +21,12 @@ commonLabels:
   app.helmfile.io/version: '{{ .Release.ChartVersion }}'
 repositories:
   - name: jellyfin
-    url: https://jellyfin.github.io/jellyfin-helm
+    url: https://charts.harish2k01.in
     oci: false
 releases:
   - name: jellyfin
     namespace: media
     chart: '{{ .Release.Name }}/{{ .Release.Name }}'
-    version: 3.7.0
+    version: 0.3.1
     values:
       - ../../../manifests/{{ .Release.Namespace }}/{{ .Release.Name }}/values.yaml

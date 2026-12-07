@@ -25,8 +25,7 @@ repositories:
     oci: false
 releases:
   - name: vault
-    namespace: security
+    # namespace: security
     chart: hashicorp/{{ .Release.Name }}
     version: 0.34.1
-    values:
-      - ../../../manifests/{{ .Release.Namespace }}/{{ .Release.Name }}/values.yaml
+    values: ['../../../manifests/security/{{ .Release.Name }}/values.yaml']
