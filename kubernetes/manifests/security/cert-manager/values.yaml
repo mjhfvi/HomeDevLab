@@ -1,5 +1,5 @@
----
 # +docs:section=Global
+
 # Default values for cert-manager.
 # This is a YAML-formatted file.
 # Declare variables to be passed into your templates.
@@ -23,12 +23,17 @@ global:
   nodeSelector: {}
 
   # Labels to apply to all resources.
-  # Please note that this does not add labels to the resources created dynamically by the controllers.
-  # For these resources, you have to add the labels in the template in the cert-manager custom resource:
-  # For example, podTemplate/ ingressTemplate in ACMEChallengeSolverHTTP01Ingress
-  # For more information, see the [cert-manager documentation](https://cert-manager.io/docs/reference/api-docs/#acme.cert-manager.io/v1.ACMEChallengeSolverHTTP01Ingress).
-  # For example, secretTemplate in CertificateSpec
-  # For more information, see the [cert-manager documentation](https://cert-manager.io/docs/reference/api-docs/#cert-manager.io/v1.CertificateSpec).
+  # These labels are also applied to dynamically-created ACME HTTP01 solver resources
+  # (pods, services, ingresses, or Gateway API HTTPRoutes).
+  # The following ACME identity label keys are reserved and will be
+  # silently ignored on dynamically-created resources: acme.cert-manager.io/http-domain,
+  # acme.cert-manager.io/http-token, acme.cert-manager.io/http01-solver.
+  # For per-Issuer-specific labels, use the HTTP01 ingress solver podTemplate and
+  # ingressTemplate fields for pod/ingress resources, or the gatewayHTTPRoute
+  # solver labels field for Gateway API HTTPRoute resources.
+  # These override the chart's own labels but not podLabels, serviceLabels or
+  # serviceAccount.labels, and cannot change the selector labels on the Pods
+  # or on the Services the ServiceMonitor selects.
   commonLabels: {}
 
   # The number of old ReplicaSets to retain to allow rollback (if not set, the default Kubernetes value is set to 10).
@@ -36,7 +41,7 @@ global:
   # revisionHistoryLimit: 1
 
   # The optional priority class to be used for the cert-manager pods.
-  priorityClassName: ''
+  priorityClassName: ""
 
   # Set all pods to run in a user namespace without host access.
   # Experimental: may be removed once the Kubernetes User Namespaces feature is GA.
@@ -50,11 +55,13 @@ global:
   # See [limitations](https://kubernetes.io/docs/concepts/workloads/pods/user-namespaces/#limitations) for details.
   # +docs:property
   # hostUsers: false
+
   rbac:
     # Create required ClusterRoles and ClusterRoleBindings for cert-manager.
     create: true
-    # Aggregate ClusterRoles to Kubernetes default user-facing roles. For more information, see [User-facing roles](https://kubernetes.io/docs/reference/access-authn-authz/rbac/#user-facing-roles)
+    # Aggregate ClusterRoles to Kubernetes default user-facing roles. For more information, see [User-facing roles](https://kubernetes.io/docs/reference/access-authn-authz/rbac/#user-facing-roles).
     aggregateClusterRoles: true
+
   podSecurityPolicy:
     # Create PodSecurityPolicy for cert-manager.
     #
@@ -65,9 +72,10 @@ global:
 
   # Set the verbosity of cert-manager. A range of 0 - 6, with 6 being the most verbose.
   logLevel: 2
+
   leaderElection:
     # Override the namespace used for the leader election lease.
-    namespace: kube-system
+    namespace: "kube-system"
 
     # The duration that non-leader candidates will wait after observing a
     # leadership renewal until attempting to acquire leadership of a led but
@@ -86,13 +94,22 @@ global:
     # renewal of a leadership.
     # +docs:property
     # retryPeriod: 15s
+
+  # A Kubernetes Runtime Class to apply to ACME HTTP01 solver pods, if required. For more information, see [Runtime Class](https://kubernetes.io/docs/concepts/containers/).
+  #
+  # For example:
+  #   runtimeClassName: gvisor
+  # +docs:property
+  runtimeClassName: ""
+
 # This option is equivalent to setting crds.enabled=true and crds.keep=true.
 # Deprecated: use crds.enabled and crds.keep instead.
 installCRDs: false
+
 crds:
   # This option decides if the CRDs should be installed
   # as part of the Helm installation.
-  enabled: false
+  enabled: true
 
   # This option makes it so that the "helm.sh/resource-policy": keep
   # annotation is added to the CRD. This will prevent Helm from uninstalling
@@ -100,6 +117,7 @@ crds:
   # WARNING: when the CRDs are removed, all cert-manager custom resources
   # (Certificates, Issuers, ...) will be removed too by the garbage collector.
   keep: true
+
 # +docs:section=Controller
 
 # The number of replicas of the cert-manager controller to run.
@@ -123,6 +141,7 @@ replicaCount: 1
 #      maxSurge: 0
 #      maxUnavailable: 1
 strategy: {}
+
 podDisruptionBudget:
   # Enable or disable the PodDisruptionBudget resource.
   #
@@ -152,9 +171,10 @@ podDisruptionBudget:
   # +docs:property
   # +docs:type=string
   # unhealthyPodEvictionPolicy: AlwaysAllow
+
 # A comma-separated list of feature gates that should be enabled on the
 # controller pod.
-featureGates: ''
+featureGates: ""
 
 # The maximum number of challenges that can be scheduled as 'processing' at once.
 maxConcurrentChallenges: 60
@@ -170,6 +190,7 @@ imageRegistry: quay.io
 # - cert-manager
 # +docs:property
 imageNamespace: jetstack
+
 image:
   # Deprecated: per-component registry prefix.
   #
@@ -190,7 +211,7 @@ image:
   # Full repository override (takes precedence over `imageRegistry`, `imageNamespace`, and `image.name`).
   # Example: quay.io/jetstack/cert-manager-controller
   # +docs:property
-  repository: ''
+  repository: ""
 
   # Override the image tag to deploy by setting this variable.
   # If no value is set, the chart's appVersion is used.
@@ -204,20 +225,22 @@ image:
 
   # Kubernetes imagePullPolicy on Deployment.
   pullPolicy: IfNotPresent
+
 # Override the namespace used to store DNS provider credentials etc. for ClusterIssuer
 # resources. By default, the same namespace as cert-manager is deployed within is
 # used. This namespace will not be automatically created by the Helm chart.
-clusterResourceNamespace: ''
+clusterResourceNamespace: ""
 
 # This namespace allows you to define where the services are installed into.
 # If not set then they use the namespace of the release.
 # This is helpful when installing cert manager as a chart dependency (sub chart).
-namespace: ''
+namespace: ""
 
 # Override the "cert-manager.fullname" value. This value is used as part of
 # most of the names of the resources created by this Helm chart.
 # +docs:property
 # fullnameOverride: "my-cert-manager"
+
 # Override the "cert-manager.name" value, which is used to annotate some of
 # the resources that are created by this Chart (using "app.kubernetes.io/name").
 # NOTE: There are some inconsistencies in the Helm chart when it comes to
@@ -225,6 +248,7 @@ namespace: ''
 # to the value "cainjector").
 # +docs:property
 # nameOverride: "my-cert-manager"
+
 serviceAccount:
   # Specifies whether a service account should be created.
   create: true
@@ -247,6 +271,7 @@ serviceAccount:
 
   # Automount API credentials for a Service Account.
   automountServiceAccountToken: true
+
 # Automounting API credentials for a particular pod.
 # +docs:property
 # automountServiceAccountToken: true
@@ -273,44 +298,50 @@ enableCertificateOwnerRef: false
 #    kubernetesAPIQPS: 9000
 #    kubernetesAPIBurst: 9000
 #    numberOfConcurrentWorkers: 200
-#    enableGatewayAPI: true
-#  # Feature gates as of v1.20.0. Listed with their default values.
-#  # See https://cert-manager.io/docs/cli/controller/
+#    gatewayAPI:
+#      enabled: true
+#    # Feature gates as of v1.21.0. Listed with their default values.
+#    # See https://cert-manager.io/docs/cli/controller/
 #    featureGates:
-#      AllAlpha: false  # ALPHA - default=false
-#      AllBeta: false  # BETA - default=false
-#      ACMEHTTP01IngressPathTypeExact: true  # BETA - default=true
-#      ExperimentalCertificateSigningRequestControllers: false  # ALPHA - default=false
-#      ExperimentalGatewayAPISupport: true  # BETA - default=true
-#      LiteralCertificateSubject: true  # BETA - default=true
-#      NameConstraints: true  # BETA - default=true
-#      OtherNames: true  # BETA - default=true
-#      SecretsFilteredCaching: true  # BETA - default=true
-#      ServerSideApply: false  # ALPHA - default=false
-#      StableCertificateRequestName: true  # BETA - default=true
-#      UseCertificateRequestBasicConstraints: false  # ALPHA - default=false
-#  # Configure the metrics server for TLS
-#  # See https://cert-manager.io/docs/devops-tips/prometheus-metrics/#tls
+#      AllAlpha: false # ALPHA - default=false
+#      AllBeta: false # BETA - default=false
+#      ACMEHTTP01IngressPathTypeExact: true # BETA - default=true
+#      ACMEUseARI: false # ALPHA - default=false
+#      ExperimentalCertificateSigningRequestControllers: false # ALPHA - default=false
+#      ExperimentalGatewayAPISupport: true # BETA - default=true
+#      ListenerSets: false # ALPHA - default=false
+#      LiteralCertificateSubject: true # BETA - default=true
+#      NameConstraints: true # BETA - default=true
+#      OtherNames: true # BETA - default=true
+#      SecretsFilteredCaching: true # BETA - default=true
+#      ServerSideApply: false # ALPHA - default=false
+#      StableCertificateRequestName: true # BETA - default=true
+#      UseCertificateRequestBasicConstraints: false # ALPHA - default=false
+#    # Configure the metrics server for TLS
+#    # See https://cert-manager.io/docs/devops-tips/prometheus-metrics/#tls
 #    metricsTLSConfig:
 #      dynamic:
 #        secretNamespace: "cert-manager"
 #        secretName: "cert-manager-metrics-ca"
 #        dnsNames:
 #        - cert-manager-metrics
-#  # Configure PEM size limits for certificate validation
-#  # Useful for certificates with many DNS names (e.g., Istio gateways with 100+ DNS names)
+#    # Configure PEM size limits for certificate validation
+#    # Useful for certificates with many DNS names (e.g., Istio gateways with 100+ DNS names)
 #    pemSizeLimitsConfig:
-#      maxCertificateSize: 36500  # Maximum size in bytes for individual certificates (default: 36500)
-#      maxPrivateKeySize: 13000  # Maximum size in bytes for private keys (default: 13000)
-#      maxChainLength: 95000  # Maximum size in bytes for certificate chains (default: 95000)
-#      maxBundleSize: 330000  # Maximum size in bytes for certificate bundles (default: 330000)
+#      maxCertificateSize: 36500     # Maximum size in bytes for individual certificates (default: 36500)
+#      maxPrivateKeySize: 13000      # Maximum size in bytes for private keys (default: 13000)
+#      maxChainLength: 95000         # Maximum size in bytes for certificate chains (default: 95000)
+#      maxBundleSize: 330000         # Maximum size in bytes for certificate bundles (default: 330000)
+#    # Configure certificate request backoff durations
+#    certificateRequestMinimumBackoffDuration: 1h
+#    certificateRequestMaximumBackoffDuration: 32h
 config: {}
 
 # Setting Nameservers for DNS01 Self Check.
 # For more information, see the [cert-manager documentation](https://cert-manager.io/docs/configuration/acme/dns01/#setting-nameservers-for-dns01-self-check).
 
 # A comma-separated string with the host and port of the recursive nameservers cert-manager should query.
-dns01RecursiveNameservers: ''
+dns01RecursiveNameservers: ""
 
 # Forces cert-manager to use only the recursive nameservers for verification.
 # Enabling this option could cause the DNS01 self check to take longer owing to caching performed by the recursive nameservers.
@@ -321,6 +352,7 @@ dns01RecursiveNameserversOnly: false
 # option. This 'disableAutoApproval' option is useful when you want to make all approval decisions
 # using a different approver (like approver-policy - https://github.com/cert-manager/approver-policy).
 disableAutoApproval: false
+
 # List of signer names that cert-manager will approve by default. CertificateRequests
 # referencing these signer names will be auto-approved by cert-manager. Defaults to just
 # approving the cert-manager.io Issuer and ClusterIssuer issuers. When set to an empty
@@ -329,8 +361,9 @@ disableAutoApproval: false
 # ref: https://cert-manager.io/docs/concepts/certificaterequest/#approval
 # +docs:property
 approveSignerNames:
-  - issuers.cert-manager.io/*
-  - clusterissuers.cert-manager.io/*
+- issuers.cert-manager.io/*
+- clusterissuers.cert-manager.io/*
+
 # Additional command line flags to pass to cert-manager controller binary.
 # To see all available flags run `docker run quay.io/jetstack/cert-manager-controller:<version> --help`.
 #
@@ -346,7 +379,7 @@ extraArgs: []
 #
 # extraEnv:
 #   - name: AWS_EC2_METADATA_SERVICE_ENDPOINT
-#   - value: http://127.0.0.1:9911
+#     value: http://127.0.0.1:9911
 # extraContainers:
 #   - name: rolesanywhere-credential-helper
 #     image: public.ecr.aws/rolesanywhere/credential-helper:latest
@@ -389,6 +422,7 @@ extraEnv: []
 #
 # For more information, see [Resource Management for Pods and Containers](https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/).
 resources: {}
+
 # Pod Security Context.
 # For more information, see [Configure a Security Context for a Pod or Container](https://kubernetes.io/docs/tasks/configure-pod-container/security-context/).
 # +docs:property
@@ -396,14 +430,17 @@ securityContext:
   runAsNonRoot: true
   seccompProfile:
     type: RuntimeDefault
+
 # Container Security Context to be set on the controller component container.
 # For more information, see [Configure a Security Context for a Pod or Container](https://kubernetes.io/docs/tasks/configure-pod-container/security-context/).
 # +docs:property
 containerSecurityContext:
   allowPrivilegeEscalation: false
   capabilities:
-    drop: [ALL]
+    drop:
+    - ALL
   readOnlyRootFilesystem: true
+
 # Additional volumes to add to the cert-manager controller pod.
 volumes: []
 
@@ -467,6 +504,7 @@ hostAliases: []
 #   hostnames:
 #   - foo.remote
 #   - bar.remote
+
 # The nodeSelector on Pods tells Kubernetes to schedule Pods on the nodes with
 # matching labels.
 # For more information, see [Assigning Pods to Nodes](https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/).
@@ -476,10 +514,11 @@ hostAliases: []
 # +docs:property
 nodeSelector:
   kubernetes.io/os: linux
+
 # Enables default network policies for cert-manager.
 # This provides a way for you to restrict network traffic
 # between cert-manager components and other pods.
-# For more information, see [Network Policies](https://kubernetes.io/docs/concepts/services-networking/network-policies/)
+# For more information, see [Network Policies](https://kubernetes.io/docs/concepts/services-networking/network-policies/).
 # NOTE: an incorrect networkPolicy will cause traffic to be dropped
 networkPolicy:
   # Create network policies for cert-manager.
@@ -490,29 +529,31 @@ networkPolicy:
   #   http-metrics and http-healthz ports
   # +docs:property
   ingress:
-    - ports:
-        - port: http-metrics
-          protocol: TCP
-        - port: http-healthz
-          protocol: TCP
+  - ports:
+    - port: http-metrics
+      protocol: TCP
+    - port: http-healthz
+      protocol: TCP
+
 
   # Egress rule for the cert-manager network policy. By default, it allows all
   # outbound traffic to ports 80 and 443, as well as DNS ports.
   # +docs:property
   egress:
-    - ports:
-        - port: 80
-          protocol: TCP
-        - port: 443
-          protocol: TCP
-        - port: 53
-          protocol: TCP
-        - port: 53
-          protocol: UDP
+  - ports:
+    - port: 80
+      protocol: TCP
+    - port: 443
+      protocol: TCP
+    - port: 53
+      protocol: TCP
+    - port: 53
+      protocol: UDP
     # On OpenShift and OKD, the Kubernetes API server listens on.
     # port 6443.
-        - port: 6443
-          protocol: TCP
+    - port: 6443
+      protocol: TCP
+
 # +docs:ignore
 ingressShim: {}
 
@@ -543,7 +584,7 @@ ingressShim: {}
 # +docs:property
 # no_proxy: 127.0.0.1,localhost
 
-# A Kubernetes Affinity, if required. For more information, see [Affinity v1 core](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.27/#affinity-v1-core).
+# A Kubernetes Affinity, if required. For more information, see [Affinity](https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/#affinity-and-anti-affinity).
 #
 # For example:
 #   affinity:
@@ -557,7 +598,14 @@ ingressShim: {}
 #            - master
 affinity: {}
 
-# A list of Kubernetes Tolerations, if required. For more information, see [Toleration v1 core](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.27/#toleration-v1-core).
+# A Kubernetes Runtime Class to apply to ACME HTTP01 solver pods, if required. For more information, see [Runtime Class](https://kubernetes.io/docs/concepts/containers/).
+#
+# For example:
+#   runtimeClassName: gvisor
+# +docs:property
+runtimeClassName: ""
+
+# A list of Kubernetes Tolerations, if required. For more information, see [Tolerations](https://kubernetes.io/docs/concepts/scheduling-eviction/taint-and-toleration/).
 #
 # For example:
 #   tolerations:
@@ -567,7 +615,7 @@ affinity: {}
 #     effect: NoSchedule
 tolerations: []
 
-# A list of Kubernetes TopologySpreadConstraints, if required. For more information, see [Topology spread constraint v1 core](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.27/#topologyspreadconstraint-v1-core
+# A list of Kubernetes TopologySpreadConstraints, if required. For more information, see [Topology Spread Constraints](https://kubernetes.io/docs/concepts/scheduling-eviction/topology-spread-constraints/).
 #
 # For example:
 #   topologySpreadConstraints:
@@ -579,13 +627,14 @@ tolerations: []
 #         app.kubernetes.io/instance: cert-manager
 #         app.kubernetes.io/component: controller
 topologySpreadConstraints: []
+
 # LivenessProbe settings for the controller container of the controller Pod.
 #
 # This is enabled by default, in order to enable the clock-skew liveness probe that
 # restarts the controller in case of a skew between the system clock and the monotonic clock.
 # LivenessProbe durations and thresholds are based on those used for the Kubernetes
 # controller-manager. For more information see the following on the
-# [Kubernetes GitHub repository](https://github.com/kubernetes/kubernetes/blob/806b30170c61a38fedd54cc9ede4cd6275a1ad3b/cmd/kubeadm/app/util/staticpod/utils.go#L241-L245)
+# [Kubernetes GitHub repository](https://github.com/kubernetes/kubernetes/blob/806b30170c61a38fedd54cc9ede4cd6275a1ad3b/cmd/kubeadm/app/util/staticpod/utils.go#L241-L245).
 # +docs:property
 livenessProbe:
   enabled: true
@@ -594,11 +643,14 @@ livenessProbe:
   timeoutSeconds: 15
   successThreshold: 1
   failureThreshold: 8
+
 # enableServiceLinks indicates whether information about services should be
 # injected into the pod's environment variables, matching the syntax of Docker
 # links.
 enableServiceLinks: false
+
 # +docs:section=Prometheus
+
 prometheus:
   # Enable Prometheus monitoring for the cert-manager controller and webhook.
   # If you use the Prometheus Operator, set prometheus.podmonitor.enabled or
@@ -609,6 +661,7 @@ prometheus:
   # Note that you cannot enable both PodMonitor and ServiceMonitor as they are
   # mutually exclusive. Enabling both will result in an error.
   enabled: true
+
   servicemonitor:
     # Create a ServiceMonitor to add cert-manager to Prometheus.
     enabled: false
@@ -622,14 +675,6 @@ prometheus:
     # used when different Prometheus instances have label selectors matching
     # different ServiceMonitors.
     prometheusInstance: default
-
-    # The target port to set on the ServiceMonitor. This must match the port that the
-    # cert-manager controller is listening on for metrics.
-    # +docs:type=string,integer
-    targetPort: http-metrics
-
-    # The path to scrape for metrics.
-    path: /metrics
 
     # The interval to scrape metrics.
     interval: 60s
@@ -675,9 +720,6 @@ prometheus:
     # different PodMonitors.
     prometheusInstance: default
 
-    # The path to scrape for metrics.
-    path: /metrics
-
     # The interval to scrape metrics.
     interval: 60s
 
@@ -703,8 +745,8 @@ prometheus:
     #     sourceLabels:
     #     - __meta_kubernetes_pod_node_name
     #     targetLabel: instance
-    #  # Configure the PodMonitor for TLS connections
-    #  # See https://cert-manager.io/docs/devops-tips/prometheus-metrics/#tls
+    #   # Configure the PodMonitor for TLS connections
+    #   # See https://cert-manager.io/docs/devops-tips/prometheus-metrics/#tls
     #   scheme: https
     #   tlsConfig:
     #     serverName: cert-manager-metrics
@@ -715,7 +757,9 @@ prometheus:
     #
     # +docs:property
     endpointAdditionalProperties: {}
+
 # +docs:section=Webhook
+
 webhook:
   # Number of replicas of the cert-manager webhook to run.
   #
@@ -767,10 +811,17 @@ webhook:
   #      secretName: "cert-manager-metrics-ca"
   #      dnsNames:
   #      - cert-manager-metrics
+  #  # Configure PEM size limits for certificate validation
+  #  # Useful for certificates with many DNS names (e.g., Istio gateways with 100+ DNS names)
+  #  pemSizeLimitsConfig:
+  #    maxCertificateSize: 36500     # Maximum size in bytes for individual certificates (default: 36500)
+  #    maxPrivateKeySize: 13000      # Maximum size in bytes for private keys (default: 13000)
+  #    maxChainLength: 95000         # Maximum size in bytes for certificate chains (default: 95000)
+  #    maxBundleSize: 330000         # Maximum size in bytes for certificate bundles (default: 330000)
   config: {}
 
   # The update strategy for the cert-manager webhook deployment.
-  # For more information, see the [Kubernetes documentation](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#strategy)
+  # For more information, see the [Kubernetes documentation](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#strategy).
   #
   # For example:
   #  strategy:
@@ -794,8 +845,10 @@ webhook:
   containerSecurityContext:
     allowPrivilegeEscalation: false
     capabilities:
-      drop: [ALL]
+      drop:
+      - ALL
     readOnlyRootFilesystem: true
+
   podDisruptionBudget:
     # Enable or disable the PodDisruptionBudget resource.
     #
@@ -845,14 +898,17 @@ webhook:
   # Optional additional annotations to add to the webhook ValidatingWebhookConfiguration.
   # +docs:property
   # validatingWebhookConfigurationAnnotations: {}
+
   validatingWebhookConfiguration:
     # Configure spec.namespaceSelector for validating webhooks.
     # +docs:property
     namespaceSelector:
       matchExpressions:
-        - key: cert-manager.io/disable-validation
-          operator: NotIn
-          values: ['true']
+        - key: "cert-manager.io/disable-validation"
+          operator: "NotIn"
+          values:
+            - "true"
+
   mutatingWebhookConfiguration:
     # Configure spec.namespaceSelector for mutating webhooks.
     # +docs:property
@@ -864,6 +920,7 @@ webhook:
     #      operator: NotIn
     #      values:
     #        - kube-system
+
 
   # Additional command line flags to pass to cert-manager webhook binary.
   # To see all available flags run `docker run quay.io/jetstack/cert-manager-webhook:<version> --help`.
@@ -880,7 +937,7 @@ webhook:
 
   # Comma separated list of feature gates that should be enabled on the
   # webhook pod.
-  featureGates: ''
+  featureGates: ""
 
   # Resources to provide to the cert-manager webhook pod.
   #
@@ -924,7 +981,7 @@ webhook:
   nodeSelector:
     kubernetes.io/os: linux
 
-  # A Kubernetes Affinity, if required. For more information, see [Affinity v1 core](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.27/#affinity-v1-core).
+  # A Kubernetes Affinity, if required. For more information, see [Affinity](https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/#affinity-and-anti-affinity).
   #
   # For example:
   #   affinity:
@@ -938,7 +995,14 @@ webhook:
   #            - master
   affinity: {}
 
-  # A list of Kubernetes Tolerations, if required. For more information, see [Toleration v1 core](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.27/#toleration-v1-core).
+  # A Kubernetes Runtime Class to apply to ACME HTTP01 solver pods, if required. For more information, see [Runtime Class](https://kubernetes.io/docs/concepts/containers/).
+  #
+  # For example:
+  #   runtimeClassName: gvisor
+  # +docs:property
+  runtimeClassName: ""
+
+  # A list of Kubernetes Tolerations, if required. For more information, see [Tolerations](https://kubernetes.io/docs/concepts/scheduling-eviction/taint-and-toleration/).
   #
   # For example:
   #   tolerations:
@@ -948,7 +1012,7 @@ webhook:
   #     effect: NoSchedule
   tolerations: []
 
-  # A list of Kubernetes TopologySpreadConstraints, if required. For more information, see [Topology spread constraint v1 core](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.27/#topologyspreadconstraint-v1-core).
+  # A list of Kubernetes TopologySpreadConstraints, if required. For more information, see [Topology Spread Constraints](https://kubernetes.io/docs/concepts/scheduling-eviction/topology-spread-constraints/).
   #
   # For example:
   #   topologySpreadConstraints:
@@ -968,10 +1032,11 @@ webhook:
   serviceLabels: {}
 
   # Optionally set the IP family policy for the controller Service to configure dual-stack; see [Configure dual-stack](https://kubernetes.io/docs/concepts/services-networking/dual-stack/#services).
-  serviceIPFamilyPolicy: ''
+  serviceIPFamilyPolicy: ""
 
   # Optionally set the IP families for the controller Service that should be supported, in the order in which they should be applied to ClusterIP. Can be IPv4 and/or IPv6.
   serviceIPFamilies: []
+
   image:
     # Deprecated: per-component registry prefix.
     #
@@ -990,7 +1055,7 @@ webhook:
 
     # Full repository override (takes precedence over `imageRegistry`, `imageNamespace`, and `webhook.image.name`).
     # +docs:property
-    repository: ''
+    repository: ""
 
     # Override the image tag to deploy by setting this variable.
     # If no value is set, the chart's appVersion will be used.
@@ -1004,6 +1069,7 @@ webhook:
 
     # Kubernetes imagePullPolicy on Deployment.
     pullPolicy: IfNotPresent
+
   serviceAccount:
     # Specifies whether a service account should be created.
     create: true
@@ -1063,7 +1129,7 @@ webhook:
   # Enables default network policies for webhooks.
   # This provides a way for you to restrict network traffic
   # between cert-manager components and other pods.
-  # For more information, see [Network Policies](https://kubernetes.io/docs/concepts/services-networking/network-policies/)
+  # For more information, see [Network Policies](https://kubernetes.io/docs/concepts/services-networking/network-policies/).
   # NOTE: an incorrect networkPolicy will cause traffic to be dropped
   networkPolicy:
     # Create network policies for the webhooks.
@@ -1074,31 +1140,31 @@ webhook:
     #   https, http-metrics, and http-healthz ports
     # +docs:property
     ingress:
-      - ports:
-          - port: https
-            protocol: TCP
-          - port: healthcheck
-            protocol: TCP
-          - port: http-metrics
-            protocol: TCP
+    - ports:
+      - port: https
+        protocol: TCP
+      - port: healthcheck
+        protocol: TCP
+      - port: http-metrics
+        protocol: TCP
 
     # Egress rule for the webhook network policy. By default, it allows all
     # outbound traffic to ports 80 and 443, as well as DNS ports.
     # +docs:property
     egress:
-      - ports:
-          - port: 80
-            protocol: TCP
-          - port: 443
-            protocol: TCP
-          - port: 53
-            protocol: TCP
-          - port: 53
-            protocol: UDP
+    - ports:
+      - port: 80
+        protocol: TCP
+      - port: 443
+        protocol: TCP
+      - port: 53
+        protocol: TCP
+      - port: 53
+        protocol: UDP
       # On OpenShift and OKD, the Kubernetes API server listens on.
       # port 6443.
-          - port: 6443
-            protocol: TCP
+      - port: 6443
+        protocol: TCP
 
   # Additional volumes to add to the cert-manager controller pod.
   volumes: []
@@ -1115,11 +1181,13 @@ webhook:
   # made to the webhook server
   enableClientVerification: false
   # the client CA file to be used for verification
-  clientCAFile: ''
+  clientCAFile: ""
   # Subject names to verify for the client certificate.
   # Multiple values may be supplied as a comma-separated list.
-  apiserverClientCertSubjects: ''
+  apiserverClientCertSubjects: ""
+
 # +docs:section=CA Injector
+
 cainjector:
   # Create the CA Injector deployment
   enabled: true
@@ -1185,13 +1253,14 @@ cainjector:
   containerSecurityContext:
     allowPrivilegeEscalation: false
     capabilities:
-      drop: [ALL]
+      drop:
+      - ALL
     readOnlyRootFilesystem: true
 
   # Enables default network policies for cainjector.
   # This provides a way for you to restrict network traffic
   # between cert-manager components and other pods.
-  # For more information, see [Network Policies](https://kubernetes.io/docs/concepts/services-networking/network-policies/)
+  # For more information, see [Network Policies](https://kubernetes.io/docs/concepts/services-networking/network-policies/).
   # NOTE: an incorrect networkPolicy will cause traffic to be dropped
   networkPolicy:
     # Create network policies for the cainjector.
@@ -1202,27 +1271,28 @@ cainjector:
     #   http-metrics port
     # +docs:property
     ingress:
-      - ports:
-          - port: http-metrics
-            protocol: TCP
+    - ports:
+      - port: http-metrics
+        protocol: TCP
 
     # Egress rule for the cainjector network policy. By default, it allows all
     # outbound traffic to ports 80 and 443, as well as DNS ports.
     # +docs:property
     egress:
-      - ports:
-          - port: 80
-            protocol: TCP
-          - port: 443
-            protocol: TCP
-          - port: 53
-            protocol: TCP
-          - port: 53
-            protocol: UDP
+    - ports:
+      - port: 80
+        protocol: TCP
+      - port: 443
+        protocol: TCP
+      - port: 53
+        protocol: TCP
+      - port: 53
+        protocol: UDP
       # On OpenShift and OKD, the Kubernetes API server listens on.
       # port 6443.
-          - port: 6443
-            protocol: TCP
+      - port: 6443
+        protocol: TCP
+
   podDisruptionBudget:
     # Enable or disable the PodDisruptionBudget resource.
     #
@@ -1280,7 +1350,7 @@ cainjector:
 
   # Comma separated list of feature gates that should be enabled on the
   # cainjector pod.
-  featureGates: ''
+  featureGates: ""
 
   # Resources to provide to the cert-manager cainjector pod.
   #
@@ -1292,6 +1362,7 @@ cainjector:
   # For more information, see [Resource Management for Pods and Containers](https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/).
   resources: {}
 
+
   # The nodeSelector on Pods tells Kubernetes to schedule Pods on the nodes with
   # matching labels.
   # For more information, see [Assigning Pods to Nodes](https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/).
@@ -1302,7 +1373,7 @@ cainjector:
   nodeSelector:
     kubernetes.io/os: linux
 
-  # A Kubernetes Affinity, if required. For more information, see [Affinity v1 core](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.27/#affinity-v1-core).
+  # A Kubernetes Affinity, if required. For more information, see [Affinity](https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/#affinity-and-anti-affinity).
   #
   # For example:
   #   affinity:
@@ -1316,7 +1387,14 @@ cainjector:
   #            - master
   affinity: {}
 
-  # A list of Kubernetes Tolerations, if required. For more information, see [Toleration v1 core](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.27/#toleration-v1-core).
+  # A Kubernetes Runtime Class to apply to ACME HTTP01 solver pods, if required. For more information, see [Runtime Class](https://kubernetes.io/docs/concepts/containers/).
+  #
+  # For example:
+  #   runtimeClassName: gvisor
+  # +docs:property
+  runtimeClassName: ""
+
+  # A list of Kubernetes Tolerations, if required. For more information, see [Tolerations](https://kubernetes.io/docs/concepts/scheduling-eviction/taint-and-toleration/).
   #
   # For example:
   #   tolerations:
@@ -1326,7 +1404,7 @@ cainjector:
   #     effect: NoSchedule
   tolerations: []
 
-  # A list of Kubernetes TopologySpreadConstraints, if required. For more information, see [Topology spread constraint v1 core](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.27/#topologyspreadconstraint-v1-core).
+  # A list of Kubernetes TopologySpreadConstraints, if required. For more information, see [Topology Spread Constraints](https://kubernetes.io/docs/concepts/scheduling-eviction/topology-spread-constraints/).
   #
   # For example:
   #   topologySpreadConstraints:
@@ -1344,6 +1422,7 @@ cainjector:
 
   # Optional additional labels to add to the CA Injector metrics Service.
   serviceLabels: {}
+
   image:
     # Deprecated: per-component registry prefix.
     #
@@ -1362,7 +1441,7 @@ cainjector:
 
     # Full repository override (takes precedence over `imageRegistry`, `imageNamespace`, and `cainjector.image.name`).
     # +docs:property
-    repository: ''
+    repository: ""
 
     # Override the image tag to deploy by setting this variable.
     # If no value is set, the chart's appVersion will be used.
@@ -1376,6 +1455,7 @@ cainjector:
 
     # Kubernetes imagePullPolicy on Deployment.
     pullPolicy: IfNotPresent
+
   serviceAccount:
     # Specifies whether a service account should be created.
     create: true
@@ -1410,7 +1490,9 @@ cainjector:
   # injected into the pod's environment variables, matching the syntax of Docker
   # links.
   enableServiceLinks: false
+
 # +docs:section=ACME Solver
+
 acmesolver:
   image:
     # Deprecated: per-component registry prefix.
@@ -1430,7 +1512,7 @@ acmesolver:
 
     # Full repository override (takes precedence over `imageRegistry`, `imageNamespace`, and `acmesolver.image.name`).
     # +docs:property
-    repository: ''
+    repository: ""
 
     # Override the image tag to deploy by setting this variable.
     # If no value is set, the chart's appVersion is used.
@@ -1444,6 +1526,14 @@ acmesolver:
 
     # Kubernetes imagePullPolicy on Deployment.
     pullPolicy: IfNotPresent
+
+  # A Kubernetes Runtime Class to apply to ACME HTTP01 solver pods, if required. For more information, see [Runtime Class](https://kubernetes.io/docs/concepts/containers/).
+  #
+  # For example:
+  #   runtimeClassName: gvisor
+  # +docs:property
+  runtimeClassName: ""
+
 # +docs:section=Startup API Check
 # This startupapicheck is a Helm post-install hook that waits for the webhook
 # endpoints to become available.
@@ -1452,6 +1542,7 @@ acmesolver:
 # are not injected into this Job's pod. Otherwise, the installation may time out
 # owing to the Job never being completed because the sidecar proxy does not exit.
 # For more information, see [this note](https://github.com/cert-manager/cert-manager/pull/4414).
+
 startupapicheck:
   # Enables the startup api check.
   enabled: true
@@ -1470,7 +1561,8 @@ startupapicheck:
   containerSecurityContext:
     allowPrivilegeEscalation: false
     capabilities:
-      drop: [ALL]
+      drop:
+      - ALL
     readOnlyRootFilesystem: true
 
   # Timeout for 'kubectl check api' command.
@@ -1479,11 +1571,22 @@ startupapicheck:
   # Job backoffLimit
   backoffLimit: 4
 
+  # Limits the lifetime of a Job that has finished execution (either Complete
+  # or Failed). If this field is set, once the Job finishes, it will be
+  # automatically cleaned up after ttlSecondsAfterFinished seconds. This is
+  # disabled by default (field is not set) to preserve backward compatibility
+  # and avoid issues with GitOps tools (e.g. Argo CD) that may attempt to
+  # reconcile or recreate Jobs after they are automatically deleted.
+  # For more information, see [Automatic Cleanup for Finished Jobs](https://kubernetes.io/docs/concepts/workloads/controllers/ttlafterfinished/).
+  # +docs:property
+  # +docs:type=integer
+  # ttlSecondsAfterFinished:
+
   # Optional additional annotations to add to the startupapicheck Job.
   # +docs:property
   jobAnnotations:
     helm.sh/hook: post-install
-    helm.sh/hook-weight: '1'
+    helm.sh/hook-weight: "1"
     helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
 
   # Optional additional annotations to add to the startupapicheck Pods.
@@ -1498,7 +1601,7 @@ startupapicheck:
   # the webhook URL, IP address and TCP connect errors for example.
   # +docs:property
   extraArgs:
-    - -v
+  - -v
 
   # Additional environment variables to pass to cert-manager startupapicheck binary.
   # For example:
@@ -1507,7 +1610,7 @@ startupapicheck:
   #    value: 'some value'
   extraEnv: []
 
-  # Resources to provide to the cert-manager controller pod.
+  # Resources to provide to the cert-manager startupapicheck pod.
   #
   # For example:
   #  requests:
@@ -1516,6 +1619,7 @@ startupapicheck:
   #
   # For more information, see [Resource Management for Pods and Containers](https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/).
   resources: {}
+
 
   # The nodeSelector on Pods tells Kubernetes to schedule Pods on the nodes with
   # matching labels.
@@ -1527,7 +1631,7 @@ startupapicheck:
   nodeSelector:
     kubernetes.io/os: linux
 
-  # A Kubernetes Affinity, if required. For more information, see [Affinity v1 core](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.27/#affinity-v1-core).
+  # A Kubernetes Affinity, if required. For more information, see [Affinity](https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/#affinity-and-anti-affinity).
   # For example:
   #   affinity:
   #     nodeAffinity:
@@ -1540,7 +1644,14 @@ startupapicheck:
   #            - master
   affinity: {}
 
-  # A list of Kubernetes Tolerations, if required. For more information, see [Toleration v1 core](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.27/#toleration-v1-core).
+  # A Kubernetes Runtime Class to apply to ACME HTTP01 solver pods, if required. For more information, see [Runtime Class](https://kubernetes.io/docs/concepts/containers/).
+  #
+  # For example:
+  #   runtimeClassName: gvisor
+  # +docs:property
+  runtimeClassName: ""
+
+  # A list of Kubernetes Tolerations, if required. For more information, see [Tolerations](https://kubernetes.io/docs/concepts/scheduling-eviction/taint-and-toleration/).
   #
   # For example:
   #   tolerations:
@@ -1552,6 +1663,7 @@ startupapicheck:
 
   # Optional additional labels to add to the startupapicheck Pods.
   podLabels: {}
+
   image:
     # Deprecated: per-component registry prefix.
     #
@@ -1570,7 +1682,7 @@ startupapicheck:
 
     # Full repository override (takes precedence over `imageRegistry`, `imageNamespace`, and `startupapicheck.image.name`).
     # +docs:property
-    repository: ''
+    repository: ""
 
     # Override the image tag to deploy by setting this variable.
     # If no value is set, the chart's appVersion is used.
@@ -1584,17 +1696,19 @@ startupapicheck:
 
     # Kubernetes imagePullPolicy on Deployment.
     pullPolicy: IfNotPresent
+
   rbac:
     # annotations for the startup API Check job RBAC and PSP resources.
     # +docs:property
     annotations:
       helm.sh/hook: post-install
-      helm.sh/hook-weight: '-5'
+      helm.sh/hook-weight: "-5"
       helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
 
   # Automounting API credentials for a particular pod.
   # +docs:property
   # automountServiceAccountToken: true
+
   serviceAccount:
     # Specifies whether a service account should be created.
     create: true
@@ -1608,7 +1722,7 @@ startupapicheck:
     # +docs:property
     annotations:
       helm.sh/hook: post-install
-      helm.sh/hook-weight: '-5'
+      helm.sh/hook-weight: "-5"
       helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
 
     # Automount API credentials for a Service Account.
@@ -1629,6 +1743,7 @@ startupapicheck:
   # injected into pod's environment variables, matching the syntax of Docker
   # links.
   enableServiceLinks: false
+
 # Create dynamic manifests via values.
 #
 # For example:
@@ -1644,7 +1759,7 @@ extraObjects: []
 # The field defaults to "helm" but is set to "static" when we render
 # the static YAML manifests.
 # +docs:hidden
-creator: helm
+creator: "helm"
 
 # Field that can be used as a condition when cert-manager is a dependency.
 # This definition is only here as a placeholder such that it is included in

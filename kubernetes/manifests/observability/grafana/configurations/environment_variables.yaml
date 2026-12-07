@@ -1,0 +1,17 @@
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-environment-variables
+  namespace: observability
+data:
+  GF_AUTH_LDAP_ENABLED: "false"
+  GF_SMTP_ENABLED: "true"
+  GF_SMTP_HOST: "smtp.gmail.com:587"
+  GF_SMTP_USER: "mjhfvi@gmail.com"
+  GF_SMTP_FROM_ADDRESS: "grafana@local.com"
+  GF_SMTP_FROM_NAME: "Grafana Alerts"
+  GF_SMTP_STARTTLS_POLICY: "MandatoryStartTLS"
+  GF_SMTP_SKIP_VERIFY: "false"
+
+# kubectl --namespace=observability --filename=environment_variables.yaml apply

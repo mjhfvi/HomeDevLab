@@ -3,11 +3,20 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: radarr-configuration
-  namespace: infra
+  namespace: media
   labels:
     app.kubernetes.io/instance: radarr
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: radarr
+  annotations:
+    vault.hashicorp.com/agent-inject: "true"
+    vault.hashicorp.com/agent-inject-status: "update"
+    vault.hashicorp.com/agent-inject-secret-password: "secret/password"
+    vault.hashicorp.com/agent-inject-template-password: |
+      {{- with secret "secret/password" -}}
+      RADARR__SERVER__ALLOWEDHOSTS={{ .Data.data.vault-kv-password-example }}
+      {{- end }}
+    vault.hashicorp.com/role: "vault-role"
 data:
   # Server settings
   RADARR__SERVER__PORT: "7878"
@@ -18,9 +27,11 @@ data:
   RADARR__AUTH__METHOD: Forms
   RADARR__AUTH__REQUIRED: Enabled
   # PostgreSQL (optional - replaces SQLite)
-  RADARR__POSTGRES__HOST: postgres
-  RADARR__POSTGRES__PORT: "5432"
-  RADARR__POSTGRES__USER: radarr
-  RADARR__POSTGRES__MAINDB: radarr-main
-  RADARR__POSTGRES__LOGDB: radarr-log
-  RADARR__POSTGRES__PASSWORD:
+  # RADARR__POSTGRES__HOST: postgresql.database.svc.cluster.local
+  # RADARR__POSTGRES__PORT: "5432"
+  # RADARR__POSTGRES__USER: postgres
+  # RADARR__POSTGRES__MAINDB: radarr-main
+  # RADARR__POSTGRES__LOGDB: radarr-log
+  # RADARR__POSTGRES__PASSWORD: from vault secret injection
+
+# kubectl --namespace=media --filename=configmap.yaml apply

@@ -159,7 +159,7 @@ testFramework:
     privileged: false
     capabilities:
       drop:
-      - ALL
+        - ALL
     seccompProfile:
       type: RuntimeDefault
     readOnlyRootFilesystem: true
@@ -197,7 +197,7 @@ containerSecurityContext:
   privileged: false
   capabilities:
     drop:
-    - ALL
+      - ALL
   seccompProfile:
     type: RuntimeDefault
   readOnlyRootFilesystem: true
@@ -215,7 +215,6 @@ extraConfigmapMounts: []
   #   readOnly: true
   #   optional: false
 
-
 extraEmptyDirMounts: []
   # - name: provisioning-notifiers
   #   mountPath: /etc/grafana/provisioning/notifiers
@@ -227,7 +226,6 @@ extraEmptyDirMounts: []
 # `cloudwatch`) when listed in `plugins:`. Side effect: any bundled plugin not
 # explicitly listed in `plugins:` will not be available.
 shadowBundledPlugins: false
-
 
 # Apply extra labels to common labels.
 # @schema additionalProperties:{"type":"string"}
@@ -253,7 +251,7 @@ downloadDashboards:
     allowPrivilegeEscalation: false
     capabilities:
       drop:
-      - ALL
+        - ALL
     seccompProfile:
       type: RuntimeDefault
     readOnlyRootFilesystem: true
@@ -268,7 +266,7 @@ downloadDashboards:
 
 ## ConfigMap Annotations
 # configMapAnnotations: {}
-  # argocd.argoproj.io/sync-options: Replace=true
+# argocd.argoproj.io/sync-options: Replace=true
 
 ## Pod Labels
 # podLabels: {}
@@ -293,7 +291,8 @@ service:
   loadBalancerClass: ""
   loadBalancerSourceRanges: []
   port: 80
-  targetPort: 3000
+  targetPort:
+    3000
     # targetPort: 4181 To be used with a proxy extraContainer
   ## Service annotations. Can be templated.
   # @schema additionalProperties:{"type":"string"}
@@ -372,7 +371,6 @@ ingress:
   #       name: ssl-redirect
   #       port:
   #         name: use-annotation
-
 
   tls: []
   #  - secretName: chart-example-tls
@@ -637,12 +635,12 @@ initChownData:
 
 # Administrator credentials when not using an existing secret (see below)
 adminUser: admin
-# adminPassword: strongpassword
+# adminPassword:
 
 # Use an existing secret for the admin user.
 admin:
   ## Name of the secret. Can be templated.
-  existingSecret: ""
+  existingSecret: "grafana-credentials"
   userKey: admin-user
   passwordKey: admin-password
 
@@ -711,19 +709,25 @@ envRenderSecret: {}
 ## The names of secrets in the same kubernetes namespace which contain values to be added to the environment
 ## Each entry should contain a name key, and can optionally specify whether the secret must be defined with an optional key.
 ## Name is templated.
-envFromSecrets: []
+# envFromSecrets: []
 ## - name: secret-name
 ##   prefix: prefix
 ##   optional: true
+
+envFromSecrets:
+  - name: grafana-secrets
 
 ## The names of configmaps in the same kubernetes namespace which contain values to be added to the environment
 ## Each entry should contain a name key, and can optionally specify whether the configmap must be defined with an optional key.
 ## Name is templated.
 ## ref: https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.23/#configmapenvsource-v1-core
-envFromConfigMaps: []
+# envFromConfigMaps: []
 ## - name: configmap-name
 ##   prefix: prefix
 ##   optional: true
+
+envFromConfigMaps:
+  - name: grafana-environment-variables
 
 # Inject Kubernetes services as environment variables.
 # See https://kubernetes.io/docs/concepts/services-networking/connect-applications-service/#environment-variables
@@ -798,12 +802,16 @@ lifecycleHooks: {}
 
 ## Pass the plugins you want installed as a list.
 ##
-plugins: []
-  # - digrich-bubblechart-panel
-  # - grafana-clock-panel
-  ## You can also use other plugin download URL, as long as they are valid zip files,
-  ## and specify the name of the plugin as prefix, with an version. Like this:
-  # - marcusolsson-json-datasource@1.3.24@https://grafana.com/api/plugins/marcusolsson-json-datasource/versions/1.3.24/download
+# plugins: []
+# - digrich-bubblechart-panel
+# - grafana-clock-panel
+## You can also use other plugin download URL, as long as they are valid zip files,
+## and specify the name of the plugin as prefix, with an version. Like this:
+# - marcusolsson-json-datasource@1.3.24@https://grafana.com/api/plugins/marcusolsson-json-datasource/versions/1.3.24/download
+
+plugins:
+  - redis-explorer-app
+  - grafana-mongodb-datasource
 
 ## Configure grafana datasources
 ## ref: http://docs.grafana.org/administration/provisioning/#datasources
@@ -1046,31 +1054,31 @@ grafana.ini:
   unified_storage:
     index_path: /var/lib/grafana-search/bleve
 ## grafana Authentication can be enabled with the following values on grafana.ini
-  # server:
-  # The full public facing url you use in browser, used for redirects and emails
-  #    root_url:
-  # https://grafana.com/docs/grafana/latest/auth/github/#enable-github-in-grafana
-  # auth.github:
-  #    enabled: false
-  #    allow_sign_up: false
-  #    scopes: user:email,read:org
-  #    auth_url: https://github.com/login/oauth/authorize
-  #    token_url: https://github.com/login/oauth/access_token
-  #    api_url: https://api.github.com/user
-  #    team_ids:
-  #    allowed_organizations:
-  #    client_id:
-  #    client_secret:
+# server:
+# The full public facing url you use in browser, used for redirects and emails
+#    root_url:
+# https://grafana.com/docs/grafana/latest/auth/github/#enable-github-in-grafana
+# auth.github:
+#    enabled: false
+#    allow_sign_up: false
+#    scopes: user:email,read:org
+#    auth_url: https://github.com/login/oauth/authorize
+#    token_url: https://github.com/login/oauth/access_token
+#    api_url: https://api.github.com/user
+#    team_ids:
+#    allowed_organizations:
+#    client_id:
+#    client_secret:
 ## LDAP Authentication can be enabled with the following values on grafana.ini
 ## NOTE: Grafana will fail to start if the value for ldap.toml is invalid
-  # auth.ldap:
-  #   enabled: true
-  #   allow_sign_up: true
-  #   config_file: /etc/grafana/ldap.toml
+# auth.ldap:
+#   enabled: true
+#   allow_sign_up: true
+#   config_file: /etc/grafana/ldap.toml
 ## Grafana's alerting configuration
-  # unified_alerting:
-  #   enabled: true
-  #   rule_version_record_limit: "5"
+# unified_alerting:
+#   enabled: true
+#   rule_version_record_limit: "5"
 
 ## Grafana's LDAP configuration
 ## Templated by the template in _helpers.tpl
@@ -1121,18 +1129,18 @@ sidecar:
     sha: ""
   imagePullPolicy: IfNotPresent
   resources: {}
-#   limits:
-#     cpu: 100m
-#     memory: 100Mi
-#   requests:
-#     cpu: 50m
-#     memory: 50Mi
+  #   limits:
+  #     cpu: 100m
+  #     memory: 100Mi
+  #   requests:
+  #     cpu: 50m
+  #     memory: 50Mi
   # @schema skipProperties:true;additionalProperties:true
   securityContext:
     allowPrivilegeEscalation: false
     capabilities:
       drop:
-      - ALL
+        - ALL
     seccompProfile:
       type: RuntimeDefault
     readOnlyRootFilesystem: true
@@ -1144,7 +1152,7 @@ sidecar:
   # Log level default for all sidecars. Can be one of: DEBUG, INFO, WARN, ERROR, CRITICAL. Defaults to INFO
   # logLevel: INFO
   alerts:
-    enabled: false
+    enabled: true
     # Additional environment variables for the alerts sidecar
     env: {}
     ## "valueFrom" environment variable references that will be added to deployment pods. Name is templated.
@@ -1165,9 +1173,9 @@ sidecar:
     # Set to true to skip tls verification for kube api calls. Overrides sidecar.skipTlsVerify
     # skipTlsVerify: true
     # label that the configmaps with alert are marked with (can be templated)
-    label: grafana_alert
+    label: grafana_alerts
     # value of label that the configmaps with alert are set to (can be templated)
-    labelValue: ""
+    labelValue: grafana_alerts
     # Log level. Can be one of: DEBUG, INFO, WARN, ERROR, CRITICAL.
     # logLevel: INFO
     # If specified, the sidecar will search for alert config-maps inside this namespace.
@@ -1240,7 +1248,7 @@ sidecar:
     # @schema type:[string, integer]
     sizeLimit: ""
   dashboards:
-    enabled: false
+    enabled: true
     # Additional environment variables for the dashboards sidecar
     env: {}
     ## "valueFrom" environment variable references that will be added to deployment pods. Name is templated.
@@ -1252,19 +1260,19 @@ sidecar:
     ##       valueFrom:
     ##         <value rendered as YAML>
     envValueFrom: {}
-    #  ENV_NAME:
-    #    configMapKeyRef:
-    #      name: configmap-name
-    #      key: value_key
+    # ENV_NAME:
+    #   configMapKeyRef:
+    #     name: configmap-name
+    #     key: value_key
     # Do not reprocess already processed unchanged resources on k8s API reconnect.
     # ignoreAlreadyProcessed: true
     # Set to true to skip tls verification for kube api calls. Overrides sidecar.skipTlsVerify
     # skipTlsVerify: true
     SCProvider: true
     # label that the configmaps with dashboards are marked with (can be templated)
-    label: grafana_dashboard
+    label: grafana_dashboards
     # value of label that the configmaps with dashboards are set to (can be templated)
-    labelValue: ""
+    labelValue: grafana_dashboards
     # Log level. Can be one of: DEBUG, INFO, WARN, ERROR, CRITICAL.
     # logLevel: INFO
     # folder in the pod that should hold the collected dashboards (unless `defaultFolderName` is set)
@@ -1284,7 +1292,7 @@ sidecar:
     # If specified, the sidecar will look for annotation with this name to create folder and put graph here.
     # You can use this parameter together with `provider.foldersFromFilesStructure`to annotate configmaps and create folder structure.
     # @schema type:[string, null]
-    folderAnnotation: null
+    folderAnnotation: dashboard_folder
     #
     # resourceName: comma separated list of resource names to be fetched/checked by this sidecar.
     # per default all resources of the type defined in {{ .Values.sidecar.dashboards.resource }} will be checked.
@@ -1348,9 +1356,9 @@ sidecar:
       # @schema type:[string, integer]
       orgid: 1
       # folder in which the dashboards should be imported in grafana
-      folder: ''
+      folder: ""
       # <string> folder UID. will be automatically generated if not specified
-      folderUid: ''
+      folderUid: ""
       # type of the provider
       type: file
       # disableDelete to activate a import-only behaviour
@@ -1358,14 +1366,14 @@ sidecar:
       # allow updating provisioned dashboards from the UI
       allowUiUpdates: false
       # allow Grafana to replicate dashboard structure from filesystem
-      foldersFromFilesStructure: false
+      foldersFromFilesStructure: true
     # Additional dashboards sidecar volume mounts
     extraMounts: []
     # Sets the size limit of the dashboard sidecar emptyDir volume
     # @schema type:[string, integer]
     sizeLimit: ""
   datasources:
-    enabled: false
+    enabled: true
     # Additional environment variables for the datasourcessidecar
     env: {}
     ## "valueFrom" environment variable references that will be added to deployment pods. Name is templated.
@@ -1376,19 +1384,26 @@ sidecar:
     ##     - name: <key>
     ##       valueFrom:
     ##         <value rendered as YAML>
-    envValueFrom: {}
+    # envValueFrom: {}
     #  ENV_NAME:
     #    configMapKeyRef:
     #      name: configmap-name
     #      key: value_key
+
+    # envValueFrom:
+    #   ENV_NAME:
+    #     configMapKeyRef:
+    #       name: grafana-datasources
+    #       key: datasources.yaml
+
     # Do not reprocess already processed unchanged resources on k8s API reconnect.
     # ignoreAlreadyProcessed: true
     # Set to true to skip tls verification for kube api calls. Overrides sidecar.skipTlsVerify
     # skipTlsVerify: true
     # label that the configmaps with datasources are marked with (can be templated)
-    label: grafana_datasource
+    label: grafana_datasources
     # value of label that the configmaps with datasources are set to (can be templated)
-    labelValue: ""
+    labelValue: grafana_datasources
     # Log level. Can be one of: DEBUG, INFO, WARN, ERROR, CRITICAL.
     # logLevel: INFO
     # If specified, the sidecar will search for datasource config-maps inside this namespace.
@@ -1469,9 +1484,9 @@ sidecar:
     # Set to true to skip tls verification for kube api calls. Overrides sidecar.skipTlsVerify
     # skipTlsVerify: true
     # label that the configmaps with plugins are marked with (can be templated)
-    label: grafana_plugin
+    label: grafana_plugins
     # value of label that the configmaps with plugins are set to (can be templated)
-    labelValue: ""
+    labelValue: grafana_plugins
     # Log level. Can be one of: DEBUG, INFO, WARN, ERROR, CRITICAL.
     # logLevel: INFO
     # If specified, the sidecar will search for plugin config-maps inside this namespace.
@@ -1808,7 +1823,7 @@ imageRenderer:
     seccompProfile:
       type: RuntimeDefault
     capabilities:
-      drop: ['ALL']
+      drop: ["ALL"]
     allowPrivilegeEscalation: false
     privileged: false
     readOnlyRootFilesystem: true
@@ -1818,9 +1833,9 @@ imageRenderer:
   # image-renderer deployment Host Aliases
   hostAliases: []
   # image-renderer deployment priority class
-  priorityClassName: ''
+  priorityClassName: ""
   # Path to the healthcheck endpoint. On Image Renderer v5.0.0 or newer, this is '/healthz'. Older versions use '/'.
-  healthcheckPath: '/healthz'
+  healthcheckPath: "/healthz"
   # image-renderer container readinessProbe. Disabled by default.
   # readinessProbe:
   #   httpGet:
@@ -1831,7 +1846,7 @@ imageRenderer:
     # Enable the image-renderer service
     enabled: true
     # image-renderer service port name
-    portName: 'http'
+    portName: "http"
     # image-renderer service port used by both service and deployment
     port: 8081
     targetPort: 8081
@@ -1883,12 +1898,12 @@ imageRenderer:
     # Allow additional services to access image-renderer (eg. Prometheus operator when ServiceMonitor is enabled)
     extraIngressSelectors: []
   resources: {}
-#   limits:
-#     cpu: 100m
-#     memory: 100Mi
-#   requests:
-#     cpu: 50m
-#     memory: 50Mi
+  #   limits:
+  #     cpu: 100m
+  #     memory: 100Mi
+  #   requests:
+  #     cpu: 50m
+  #     memory: 50Mi
   ## Node labels for pod assignment
   ## ref: https://kubernetes.io/docs/user-guide/node-selection/
   #

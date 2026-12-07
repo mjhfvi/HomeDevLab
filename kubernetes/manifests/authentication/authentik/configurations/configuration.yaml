@@ -1,0 +1,12 @@
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: authentik-configuration
+  namespace: authentication
+type: Opaque
+data:
+  AUTHENTIK_SECRET_KEY: ""
+
+# AUTHENTIK_SECRET_KEY | openssl rand -base64 60 | tr -d '\n' | base64 -w 0
+# kubectl --namespace=authentication --filename=configuration.yaml apply

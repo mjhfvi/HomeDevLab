@@ -42,3 +42,40 @@ replication:
     persistence:
       # -- Enable PVCs for read replicas
       enabled: false
+
+# =============================================================================
+# Service Account
+# =============================================================================
+
+serviceAccount:
+  # -- Create a ServiceAccount
+  create: true
+  name: "vault-serviceaccount"
+  annotations: {}
+  # -- Mount Kubernetes API credentials into PostgreSQL and backup pods.
+  automountServiceAccountToken: true
+
+# =============================================================================
+# Scheduling and Security
+# =============================================================================
+podLabels:
+  testing.label: "testing-agent-inject"
+podAnnotations:
+  vault.hashicorp.com/agent-inject: "true"
+  vault.hashicorp.com/role: "role/database"
+  vault.hashicorp.com/agent-inject-secret-database-login: "secret/database/login"
+  vault.hashicorp.com/agent-inject-template-database-login: |
+    {{- with secret "secret/database/login" -}}
+    export DB_USER={{ .Data.data.vault-kv-secret-username }}
+    export DB_PASS={{ .Data.data.vault-kv-secret-password }}
+    {{- end }}
+
+# annotations:
+#   vault.hashicorp.com/agent-inject: "true"
+#   vault.hashicorp.com/role: "role/database"
+#   vault.hashicorp.com/agent-inject-secret-database-login: "secret/database/login"
+#   vault.hashicorp.com/agent-inject-template-database-login: |
+#     {{- with secret "secret/database/login" -}}
+#     export DB_USER={{ .Data.data.vault-kv-secret-username }}
+#     export DB_PASS={{ .Data.data.vault-kv-secret-password }}
+#     {{- end }}

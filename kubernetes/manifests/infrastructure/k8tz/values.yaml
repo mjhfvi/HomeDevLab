@@ -3,13 +3,13 @@
 kind: Deployment
 replicaCount: 1
 
-namespace: infrastructure  # set to `null` to use helm built-in namespace
-createNamespace: false  # set to `false` to disable namespace creation by the helm chart
+namespace: infrastructure # set to `null` to use helm built-in namespace
+createNamespace: false # set to `false` to disable namespace creation by the helm chart
 injectionStrategy: initContainer
 timezone: Asia/Jerusalem
 injectedInitContainerName: k8tz
 injectAll: true
-cronJobTimeZone: false  # requires kubernetes >=1.24.0-beta.0 with 'CronJobTimeZone' feature gate enabled (alpha)
+cronJobTimeZone: false # requires kubernetes >=1.24.0-beta.0 with 'CronJobTimeZone' feature gate enabled (alpha)
 verbose: false
 
 # Labels to apply to all resources
@@ -51,12 +51,32 @@ fullnameOverride: ""
 
 serviceAccount:
   # Annotations to add to the service account
-  annotations: {}
-  # The name of the service account to use.
-  # If empty, a name is generated using the fullname template
-  name: ""
+  name: "vault-serviceaccount"
 
-podAnnotations: {}
+podAnnotations:
+  vault.hashicorp.com/agent-inject: "true"
+  # vault.hashicorp.com/role: "app-role"
+  vault.hashicorp.com/role: "vault-role"
+  vault.hashicorp.com/agent-inject-secret-db-creds: "secret/data/app/database"
+  vault.hashicorp.com/agent-inject-template-db-creds: |
+    {{- with secret "secret/data/app/database" -}}
+    export DB_HOST={{ .Data.data.host }}
+    export DB_PORT={{ .Data.data.port }}
+    export DB_USER={{ .Data.data.username }}
+    export DB_PASS={{ .Data.data.password }}
+    {{- end }}
+  vault.hashicorp.com/agent-inject-status: "update"
+  vault.hashicorp.com/agent-inject-secret-login: "secret/login"
+  vault.hashicorp.com/agent-inject-template-login: |
+    {{- with secret "secret/login" -}}
+    vault-kv-password-example={{ .Data.data.vault-kv-password-example }}
+    {{- end }}
+  vault.hashicorp.com/agent-inject-secret-vault-kv-secret-example: "secret/vault-kv-secret-example"
+  vault.hashicorp.com/agent-inject-template-vault-kv-secret-example: |
+    {{- with secret "secret/vault-kv-secret-example" -}}
+    username={{ .Data.data.username }}
+    password={{ .Data.data.password }}
+    {{- end }}
 
 podSecurityContext: {}
 

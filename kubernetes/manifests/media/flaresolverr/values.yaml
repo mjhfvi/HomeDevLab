@@ -23,7 +23,7 @@ env:
   CAPTCHA_SOLVER: none
   # Seconds per browser state/challenge wait; increase on slow hosts or sites.
   BROWSER_WAIT_TIMEOUT: "1"
-  TZ: Asia/Kolkata
+  TZ: Asia/Jerusalem
 
 # Optional app variables (commented; retain existing/upstream behavior):
 # env:

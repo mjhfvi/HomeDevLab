@@ -1,0 +1,67 @@
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-datasources
+  namespace: observability
+  labels:
+    grafana_datasources: grafana_datasources
+data:
+  datasources.yaml: |-
+    ---
+    apiVersion: 1
+    datasources:
+      # Source: https://grafana.com/docs/grafana-cloud/observe-and-act/connect-externally-hosted/data-sources/prometheus/configure/#provision-with-yaml
+      - name: Prometheus
+        type: prometheus
+        access: proxy
+        url: http://prometheus-server.observability.svc.cluster.local:9090
+        editable: true
+        jsonData:
+          httpMethod: POST
+          manageAlerts: true
+          allowAsRecordingRulesTarget: true
+          prometheusType: Prometheus
+          prometheusVersion: 3.3.0
+          cacheLevel: 'High'
+          disableRecordingRules: false
+          seriesEndpoint: false
+          timeInterval: 10s
+          incrementalQueryOverlapWindow: 10m
+          exemplarTraceIdDestinations:
+            - datasourceUid: my_jaeger_uid
+              name: traceID
+            - name: traceID
+              url: 'http://localhost:3000/explore?orgId=1&left=%5B%22now-1h%22,%22now%22,%22Jaeger%22,%7B%22query%22:%22$${__value.raw}%22%7D%5D'
+
+      # Source: https://grafana.com/docs/grafana-cloud/observe-and-act/connect-externally-hosted/data-sources/postgres/configure/#basic-provisioning-example
+      - name: PostgreSQL
+        type: postgres
+        url: http://postgresql.observability.svc.cluster.local:5432
+        user: db-readonly-user
+        editable: true
+        secureJsonData:
+          password: "SUperSEcretPa$$word"
+        jsonData:
+          database: database
+          sslmode: "disable"
+          maxOpenConns: 0
+          maxIdleConns: 2
+          connMaxLifetime: 14400
+          postgresVersion: 1000
+          timescaledb: false
+
+      # Source: https://grafana.com/docs/grafana-cloud/observe-and-act/connect-externally-hosted/data-sources/elasticsearch/configure/#basic-provisioning
+      - name: Elasticsearch
+        type: elasticsearch
+        access: proxy
+        url: http://elasticsearch-master-hl.observability.svc.cluster.local:9200
+        editable: true
+        jsonData:
+          index: '[filebeat-]YYYY.MM.DD'
+          interval: Daily
+          timeField: '@timestamp'
+          logMessageField: message
+          logLevelField: fields.level
+
+# kubectl --namespace=observability --filename=datasources.yaml apply

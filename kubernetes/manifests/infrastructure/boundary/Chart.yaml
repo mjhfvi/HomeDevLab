@@ -1,0 +1,50 @@
+# Copyright IBM Corp. 2026
+# SPDX-License-Identifier: MPL-2.0
+
+apiVersion: v2
+name: boundary-controller
+description: Official HashiCorp Boundary Controller Chart
+type: application
+version: 0.2.1
+appVersion: "1.1.1-ent"
+keywords:
+  - boundary
+  - hashicorp
+  - identity
+  - access-control
+  - security
+  - zero-trust
+  - privileged-access-management
+  - pam
+  - proxy
+home: https://www.boundaryproject.io/
+icon: https://raw.githubusercontent.com/hashicorp/boundary/main/boundary.png
+sources:
+  - https://github.com/hashicorp/boundary
+  - https://github.com/hashicorp/boundary-controller-helm
+maintainers:
+  - name: HashiCorp
+    url: https://github.com/hashicorp/boundary-controller-helm
+annotations:
+  artifacthub.io/prerelease: "false"
+  artifacthub.io/changes: |
+    - kind: added
+      description: Added OpenShift support with SCC-compatible security contexts, ClusterIP services, and Routes for API, cluster, and ops listeners.
+    - kind: added
+      description: Added per-listener API and ops TLS settings with render-time validation.
+    - kind: added
+      description: Added automatic Red Hat UBI image selection when OpenShift mode is enabled.
+    - kind: added
+      description: Added client-facing certificate fields for OpenShift API and ops Routes.
+    - kind: added
+      description: Added topology spread constraints, extra volumes, extra volume mounts, and extra manifests passthrough support.
+    - kind: added
+      description: Added validation between OpenShift Route termination and controller listener TLS settings.
+    - kind: fixed
+      description: Prevented unchanged upgrades from restarting controller pods because of lifecycle-specific ConfigMaps in the rollout checksum.
+    - kind: fixed
+      description: Allowed the Helm ops health test to work with certificates issued for public hostnames.
+    - kind: changed
+      description: Updated the chart to Boundary Enterprise 1.0.2-ent and replaced tls.disabled with tls.api.disabled and tls.ops.disabled.
+    - kind: changed
+      description: Updated the default Boundary Enterprise version to 1.1.1-ent.

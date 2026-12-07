@@ -120,8 +120,7 @@ reloader:
       seccompProfile:
         type: RuntimeDefault
 
-    containerSecurityContext:
-      {}
+    containerSecurityContext: {}
       # capabilities:
       #   drop:
       #     - ALL
@@ -212,8 +211,7 @@ reloader:
     gomaxprocsOverride: ""
     gomemlimitOverride: ""
 
-  service:
-    {}
+  service: {}
 
     # labels: {}
     # annotations: {}

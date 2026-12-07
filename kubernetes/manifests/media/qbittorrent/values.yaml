@@ -21,7 +21,7 @@ securityContext: {}
 env:
   PUID: "3000"
   PGID: "3000"
-  TZ: Asia/Kolkata
+  TZ: Asia/Jerusalem
   WEBUI_PORT: "8080"
   TORRENTING_PORT: "6881"
 
@@ -30,14 +30,14 @@ env:
 # inbound peer connectivity through Kubernetes.
 # Existing Secret/ConfigMap sources; explicit env entries take precedence.
 
-  # Optional runtime configuration. Every item below is commented and has no chart
-  # default. Leave unset to retain the app/config-file setting. Values are strings.
-  # Full purpose, upstream defaults, precedence and sources: CONFIGURATION.md.
-  # Mask applied to newly created files Upstream default: 022.
-  # UMASK: "022"
+# Optional runtime configuration. Every item below is commented and has no chart
+# default. Leave unset to retain the app/config-file setting. Values are strings.
+# Full purpose, upstream defaults, precedence and sources: CONFIGURATION.md.
+# Mask applied to newly created files Upstream default: 022.
+# UMASK: "022"
 
-  # Optional LinuxServer image extensions; use trusted mods only (executes code).
-  # DOCKER_MODS: ""
+# Optional LinuxServer image extensions; use trusted mods only (executes code).
+# DOCKER_MODS: ""
 
 envFrom: []
 

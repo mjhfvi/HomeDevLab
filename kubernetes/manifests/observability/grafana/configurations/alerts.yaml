@@ -1,0 +1,178 @@
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-alerts
+  namespace: observability
+  labels:
+    grafana_alerts: grafana_alerts
+data:
+  contactpoints.yaml: |-
+    ---
+    # 1. Contact Points (Where alerts are sent)
+    apiVersion: 1
+    deleteContactPoints:
+      - orgId: 1
+        uid: ZW1wdHk
+
+    contactPoints:
+      - orgId: 1
+        name: email-alerts
+        receivers:
+          - uid: 1
+            type: email
+            settings:
+              addresses: mjhfvi@gmail.com # $EMAIL
+              message: Grafana Alert Message
+              subject: |
+                {{ template "default.title" . }}
+
+  policies.yaml: |-
+    ---
+    # 2. Notification Policies (Routing rules)
+    apiVersion: 1
+    policies:
+      - orgId: 1
+        receiver: email-alerts
+        group_by: ['alertname', 'grafana_folder']
+        group_wait: 30s
+        group_interval: 5m
+        repeat_interval: 4h
+
+  rules.yaml: |-
+    ---
+    # 3. Alert Rules (Triggers for Alerts)
+    apiVersion: 1
+    groups:
+      - orgId: 1
+        name: infrastructure-alerts
+        folder: Infrastructure
+        interval: 1m
+        rules:
+          - uid: high_cpu_usage_alert
+            title: High CPU Usage
+            condition: C
+            data:
+              - refId: A
+                relativeTimeRange:
+                  from: 600
+                  to: 0
+                datasourceUid: prometheus # Must match your datasource UID
+                model:
+                  expr: 100 - (avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100)
+                  refId: A
+              - refId: C
+                datasourceUid: __expr__
+                model:
+                  type: threshold
+                  expression: A
+                  conditions:
+                    - evaluator:
+                        params: [80]
+                        type: gt
+            noDataState: NoData
+            execErrState: Error
+            for: 5m
+            annotations:
+              summary: "CPU usage is above 80% on {{ $labels.instance }}"
+            labels:
+              severity: critical
+
+          - uid: high_memory_usage_alert
+            title: High Memory Usage Above 80%
+            condition: C
+            for: 5m
+            noDataState: NoData
+            execErrState: Error
+            labels:
+              severity: warning
+            annotations:
+              summary: "Memory usage is above 80% on {{ $labels.instance }}"
+            data:
+              - refId: A
+                relativeTimeRange:
+                  from: 300
+                  to: 0
+                datasourceUid: prometheus-uid
+                model:
+                  expr: (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) * 100
+                  instant: true
+                  intervalMs: 1000
+                  maxDataPoints: 43200
+              - refId: C
+                datasourceUid: __expr__
+                model:
+                  type: threshold
+                  expression: A
+                  conditions:
+                    - evaluator:
+                        type: gt
+                        params:
+                          - 80
+                      operator:
+                        type: and
+                      reducer:
+                        type: last
+                        params: []
+
+          - uid: disk_free_usage_alert
+            title: Local Disk Free Space Under 10%
+            condition: C
+            for: 5m
+            noDataState: NoData
+            execErrState: Error
+            annotations:
+              summary: "Low disk space on {{ $labels.instance }} ({{ $labels.mountpoint }})"
+              description: "Available disk space on {{ $labels.instance }} ({{ $labels.mountpoint }}) is at {{ printf \"%.2f\" $values.B.Value }}%, which is below the 10% threshold."
+            labels:
+              severity: warning
+            data:
+              - refId: A
+                relativeTimeRange:
+                  from: 300
+                  to: 0
+                datasourceUid: prometheus
+                model:
+                  expr: >-
+                    (
+                      node_filesystem_avail_bytes{fstype!~"tmpfs|fuse\\.lxcfs|squashfs|vfat|overlay", mountpoint!~"/boot.*|/run.*|/var/lib/docker.*|/var/lib/kubelet.*"}
+                      /
+                      node_filesystem_size_bytes{fstype!~"tmpfs|fuse\\.lxcfs|squashfs|vfat|overlay", mountpoint!~"/boot.*|/run.*|/var/lib/docker.*|/var/lib/kubelet.*"}
+                    ) * 100
+                  instant: true
+                  range: false
+                  refId: A
+              - refId: B
+                relativeTimeRange:
+                  from: 300
+                  to: 0
+                datasourceUid: __expr__
+                model:
+                  type: reduce
+                  expression: A
+                  reducer: last
+                  refId: B
+              - refId: C
+                relativeTimeRange:
+                  from: 300
+                  to: 0
+                datasourceUid: __expr__
+                model:
+                  type: threshold
+                  expression: B
+                  conditions:
+                    - evaluator:
+                        type: lt
+                        params:
+                          - 10
+                      operator:
+                        type: and
+                      query:
+                        params:
+                          - C
+                      reducer:
+                        type: last
+                      type: query
+                  refId: C
+
+# kubectl --namespace=observability --filename=alerts.yaml apply

@@ -1,128 +1,207 @@
----
-# Default values for Jellyfin.
-# This is a YAML-formatted file.
-
-# -- Number of Jellyfin replicas to start. Should be left at 1.
 replicaCount: 1
 
-# -- Override the default name of the chart.
-nameOverride: ''
-# -- Override the default full name of the chart.
-fullnameOverride: jellyfin
-jellyfin:
-  # -- Enable DLNA. Requires host network. See: https://jellyfin.org/docs/general/post-install/networking/dlna
-  enableDLNA: false
-  # -- Custom command to use as container entrypoint.
-  command: []
-  # -- Additional arguments for the entrypoint command.
-  args: []
-  # -- Load environment variables from ConfigMap or Secret.
-  # See: https://kubernetes.io/docs/tasks/configure-pod-container/configure-pod-configmap/#configure-all-key-value-pairs-in-a-configmap-as-container-environment-variables
-  # Example:
-  # envFrom:
-  #   - configMapRef:
-  #       name: jellyfin-config
-  #   - secretRef:
-  #       name: jellyfin-secrets
-  envFrom: []
-  # -- Additional environment variables for the container.
-  # Example: Workaround for inotify limits (see Troubleshooting section in README)
-  # Example:
-  # env:
-  #   - name: JELLYFIN_CACHE_DIR
-  #     value: /cache
-  env: []
-  # - name: DOTNET_USE_POLLING_FILE_WATCHER
-  #   value: "1"
+# Container image. The default tag is pinned instead of using latest so chart
+# installs are repeatable.
+image:
+  repository: linuxserver/jellyfin
+  tag: "latest"
+  pullPolicy: IfNotPresent
+
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+
+podAnnotations: {}
+podLabels: {}
+podSecurityContext: {}
+securityContext: {}
+
+# LinuxServer.io images use PUID/PGID to choose the user that owns app files.
+# Match these to the permissions on your config and media volumes.
+env:
+  PUID: "3000"
+  PGID: "3000"
+  TZ: Asia/Jerusalem
+
+# Main HTTP service for the Jellyfin web UI.
+# Existing Secret/ConfigMap sources; explicit env entries take precedence.
+
+  # Optional runtime configuration. Every item below is commented and has no chart
+  # default. Leave unset to retain the app/config-file setting. Values are strings.
+  # Full purpose, upstream defaults, precedence and sources: CONFIGURATION.md.
+  # Mask applied to newly created files Upstream default: 022.
+  # UMASK: "022"
+  # URL advertised by discovery; include scheme Upstream default: unset.
+  # JELLYFIN_PublishedServerUrl: "https://jellyfin.example.com"
+  # LinuxServer wrapper binary override; custom path must exist Upstream default: /usr/lib/jellyfin-ffmpeg/ffmpeg.
+  # FFMPEG_PATH: "/usr/lib/jellyfin-ffmpeg/ffmpeg"
+  # Default web redirect path Upstream default: web/.
+  # JELLYFIN_DefaultRedirectPath: "web/"
+  # Serve bundled web client Upstream default: True.
+  # JELLYFIN_hostwebclient: "true"
+  # FFmpeg probing byte budget Upstream default: 1G.
+  # JELLYFIN_FFmpeg__probesize: "1G"
+  # FFmpeg analyze duration budget Upstream default: 200M.
+  # JELLYFIN_FFmpeg__analyzeduration: "200M"
+  # Skip ffmpeg validation; normally leave false Upstream default: False.
+  # JELLYFIN_FFmpeg__novalidation: "false"
+  # Image extraction performance tradeoff Upstream default: False.
+  # JELLYFIN_FFmpeg__imgExtractPerfTradeoff: "false"
+  # Use Unix socket; requires deliberate Service/probe redesign Upstream default: False.
+  # JELLYFIN_kestrel__socket: "false"
+  # Unix listener socket path Upstream default: unset.
+  # JELLYFIN_kestrel__socketPath: "/config/jellyfin.sock"
+  # Unix socket permission mode Upstream default: unset.
+  # JELLYFIN_kestrel__socketPermissions: "660"
+  # SQLite cache size in pages Upstream default: 20000.
+  # JELLYFIN_sqlite__cacheSize: "20000"
+  # React to network interface changes Upstream default: True.
+  # JELLYFIN_DetectNetworkChange: "true"
+
+  # Optional LinuxServer image extensions; use trusted mods only (executes code).
+  DOCKER_MODS: "linuxserver/mods:universal-package-install"
+  INSTALL_PACKAGES: "postgresql-client"
+
+envFrom: []
+
+service:
+  type: ClusterIP
+  port: 8096
+  targetPort: 8096
+  portName: http
+  extraPorts: []
+
+extraContainerPorts: []
+
+# Persistent application configuration. This should be separate from media
+# storage because Jellyfin writes databases, metadata, and user settings here.
 persistence:
   config:
-    # -- set to false to use emptyDir
     enabled: false
-    # -- Type of volume for media storage (pvc, hostPath, nfs, emptyDir). If 'enabled' is false, 'emptyDir' is used regardless of this setting.
-    type: pvc
-    hostPath: ''
-    # -- PVC specific settings, only used if type is 'pvc'.
-    accessMode: ReadWriteOnce
-    size: 5Gi
-    # -- Custom labels to be added to the PVC
-    labels: {}
-    # -- Custom annotations to be added to the PVC
-    annotations: {}
-    # -- If undefined (the default) or set to null, no storageClassName spec is set, choosing the default provisioner.
-    storageClass: ''
-    ## -- Use an existing PVC for this mount
-    # existingClaim: ''
-    # -- NFS specific settings, only used if type is 'nfs'.
-    nfsServer: ''
-    nfsPath: ''
-    readOnly: true
-  media:
-    # -- set to false to use emptyDir
-    enabled: false
-    # -- Type of volume for media storage (pvc, hostPath, nfs, emptyDir). If 'enabled' is false, 'emptyDir' is used regardless of this setting.
-    type: pvc
-    # -- Path on the host node for media storage, only used if type is 'hostPath'.
-    hostPath: ''
-    # -- PVC specific settings, only used if type is 'pvc'.
-    accessMode: ReadWriteOnce
-    size: 25Gi
-    # -- Custom labels to be added to the PVC
-    labels: {}
-    # -- Custom annotations to be added to the PVC
-    annotations: {}
-    # -- If undefined (the default) or set to null, no storageClassName spec is set, choosing the default provisioner.
-    storageClass: ''
-    ## -- Use an existing PVC for this mount
-    # existingClaim: ''
-    # -- NFS specific settings, only used if type is 'nfs'.
-    nfsServer: ''
-    nfsPath: ''
-    readOnly: true
-  cache:
-    # -- set to false to use emptyDir
-    enabled: false
-    # -- Type of volume for cache storage (pvc, hostPath, emptyDir). If 'enabled' is false, 'emptyDir' is used regardless of this setting.
-    type: pvc
-    # -- Path on the host node for cache storage, only used if type is 'hostPath'.
-    hostPath: ''
-    # -- PVC specific settings, only used if type is 'pvc'.
-    accessMode: ReadWriteOnce
-    size: 10Gi
-    # -- Custom labels to be added to the PVC
-    labels: {}
-    # -- Custom annotations to be added to the PVC
-    annotations: {}
-    # -- If undefined (the default) or set to null, no storageClassName spec is set, choosing the default provisioner.
-    storageClass: ''
-    ## -- Use an existing PVC for this mount
-    # existingClaim: ''
-# -- Configuration for metrics collection and monitoring
-metrics:
-  # -- Enable or disable metrics collection
+    mountPath: /config
+    existingClaim: ""
+    accessModes:
+      - ReadWriteOnce
+    size: 20Gi
+    storageClassName: ""
+
+# Optional existing media PVC. For Jellyfin, this is commonly mounted read-only.
+# Use media.mounts with subPath entries to expose selected library folders from
+# a larger shared PVC, such as Movies, Shows, or Music.
+media:
   enabled: false
-  # -- Configuration for the Prometheus ServiceMonitor
-  serviceMonitor:
-    # -- Enable or disable the creation of a ServiceMonitor resource
+  existingClaim: ""
+  mountPath: /vault
+  readOnly: true
+  mounts: []
+
+# Optional host device mounts, for example /dev/dri for hardware acceleration.
+# Pods using host devices should be scheduled only on nodes that expose them.
+hostDevices:
+  enabled: false
+  devices: []
+
+# Advanced volume hooks for custom mounts that are not covered above.
+extraVolumes: []
+extraVolumeMounts: []
+
+# Optional Kubernetes Ingress for exposing the web UI.
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+  hosts: []
+  tls: []
+
+# Optional Gateway API HTTPRoute for exposing the web UI.
+# Gateway API routing. Requires Gateway API CRDs and a compatible controller.
+# Map keys (main, internal, external, etc.) are names you choose, not access policies.
+# Every enabled entry creates one HTTPRoute named <app-fullname>-<key>.
+httpRoutes:
+  main:
+    # Keep disabled until you provide Gateway references and application hostnames.
+    # Additional entries default to enabled when their enabled field is omitted.
     enabled: false
-    # -- Namespace where the ServiceMonitor resource should be created. Defaults to Release.Namespace
-    namespace: ''
-    # -- Labels to add to the ServiceMonitor resource
-    labels: {}
-    # -- Interval at which metrics should be scraped
-    interval: 30s
-    # -- Timeout for scraping metrics
-    scrapeTimeout: 30s
-    # -- Path to scrape for metrics
-    path: /metrics
-    # -- Port to scrape for metrics
-    port: 8096
-    # -- Scheme to use for scraping metrics (http or https)
-    scheme: http
-    # -- TLS configuration for scraping metrics
-    tlsConfig: {}
-    # -- Relabeling rules for the scraped metrics
-    relabelings: []
-    # -- Relabeling rules for the metrics before ingestion
-    metricRelabelings: []
-    # -- Target labels to add to the scraped metrics
-    targetLabels: []
+    # Per-route metadata, for example controller-specific annotations.
+    annotations: {}
+    # Attach this route to one or more Gateways/listeners. The Gateway must allow
+    # routes from this app's namespace. Omit namespace for a same-namespace Gateway;
+    # omit sectionName to target compatible listeners on that Gateway.
+    parentRefs: []
+    #  - name: internal-gateway
+    #    namespace: ingress
+    #    sectionName: https
+    #  - name: second-internal-gateway
+    #    namespace: ingress
+    #    sectionName: https
+    # Requests can match ANY hostname below, on ANY compatible parent above.
+    # These lists do not pair hostnames with individual Gateways by position.
+    hostnames: []
+    #  - app.internal.example.com
+    #  - app-alias.internal.example.com
+    # Match request paths/headers/methods and optionally apply Gateway API filters.
+    # Rules default to PathPrefix / when omitted. Backend references are generated
+    # from this chart's application Service and HTTP port, not supplied here.
+    rules:
+      - matches:
+          - path:
+              type: PathPrefix
+              value: /
+        # filters:
+        #   - type: RequestHeaderModifier
+        #     requestHeaderModifier:
+        #       set:
+        #         - name: X-Route
+        #           value: internal
+  # Use a separate entry when public hostnames should attach to another Gateway.
+  # external:
+  #   enabled: true
+  #   annotations: {}
+  #   parentRefs:
+  #     - name: external-gateway
+  #       namespace: ingress
+  #       sectionName: https
+  #   hostnames:
+  #     - app.example.com
+  #     - app-alias.example.com
+  #   rules:
+  #     - matches:
+  #         - path:
+  #             type: PathPrefix
+  #             value: /
+
+resources: {}
+
+# Default HTTP health checks. Adjust delays if your media library scan makes
+# startup slower than usual.
+# Allow database migrations/scans to finish before liveness starts restarting pods.
+# Increase failureThreshold for large libraries or slow persistent storage.
+startupProbe:
+  httpGet:
+    path: /
+    port: http
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 90
+
+livenessProbe:
+  httpGet:
+    path: /
+    port: http
+  initialDelaySeconds: 60
+  periodSeconds: 30
+  timeoutSeconds: 5
+  failureThreshold: 3
+
+readinessProbe:
+  httpGet:
+    path: /
+    port: http
+  initialDelaySeconds: 20
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 3
+
+nodeSelector: {}
+tolerations: []
+affinity: {}

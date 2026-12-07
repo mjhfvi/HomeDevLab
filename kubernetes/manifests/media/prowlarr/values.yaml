@@ -3,7 +3,7 @@ replicaCount: 1
 # Container image. The default tag is pinned instead of using latest so chart
 # installs are repeatable.
 image:
-  repository: lscr.io/linuxserver/prowlarr
+  repository: linuxserver/prowlarr
   tag: "3.0.2"
   pullPolicy: IfNotPresent
 
@@ -25,7 +25,7 @@ securityContext: {}
 env:
   PUID: "3000"
   PGID: "3000"
-  TZ: Asia/Kolkata
+  TZ: Asia/Jerusalem
 
 # Load credentials from existing Secrets or shared ConfigMaps. Explicit env wins.
 
@@ -76,16 +76,16 @@ env:
   # Logging: DbEnabled Upstream default: true.
   # PROWLARR__LOG__DBENABLED: "true"
   # External PostgreSQL: Host Upstream default: empty (SQLite).
-  # PROWLARR__POSTGRES__HOST: "postgresql.database.svc"
+  PROWLARR__POSTGRES__HOST: "postgresql.database.svc.cluster.local"
   # External PostgreSQL: Port Upstream default: 5432.
-  # PROWLARR__POSTGRES__PORT: "5432"
+  PROWLARR__POSTGRES__PORT: "5432"
   # External PostgreSQL: User Upstream default: empty.
-  # PROWLARR__POSTGRES__USER: ""
+  PROWLARR__POSTGRES__USER: "postgres"
   # External PostgreSQL: Password Upstream default: empty.
   # Secret value: supply using envFrom or a mounted Secret, not plaintext values.
-  # PROWLARR__POSTGRES__PASSWORD: ""
+  PROWLARR__POSTGRES__PASSWORD: "fIR6OQvsBW_:h=*v"
   # External PostgreSQL: MainDb Upstream default: prowlarr-main.
-  # PROWLARR__POSTGRES__MAINDB: "prowlarr-main"
+  PROWLARR__POSTGRES__MAINDB: "prowlarr"
   # External PostgreSQL: LogDb Upstream default: prowlarr-log.
   # PROWLARR__POSTGRES__LOGDB: "prowlarr-log"
   # External PostgreSQL: MainDbConnectionString Upstream default: empty.

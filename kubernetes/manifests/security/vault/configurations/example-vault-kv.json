@@ -1,0 +1,6 @@
+{
+  "username": "app_user",
+  "password": "s3cur3-p@ssw0rd",
+  "host": "postgres.production.svc",
+  "port": "5432"
+}

@@ -1,0 +1,20 @@
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-plugins-configurations
+  namespace: observability
+  labels:
+    grafana_plugins: grafana_plugins
+data:
+  plugins.yaml: |-
+    ---
+    apiVersion: 1
+    apps:
+      - type: redis-explorer-app
+        org_id: 1
+        disabled: false
+        jsonData:
+          exampleKey: "exampleValue"
+
+# kubectl --namespace=observability --filename=plugins.yaml apply
