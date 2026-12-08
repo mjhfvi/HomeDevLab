@@ -39,6 +39,7 @@
     "keyrings",
     "kubeblocks",
     "kubescape",
+    "kubeseal",
     "metallb",
     "milvus",
     "netshoot",
@@ -52,6 +53,7 @@
     "qbittorrent",
     "radarr",
     "redisinsight",
+    "sealedsecrets",
     "seerr",
     "serviceaccount",
     "serviceaccounts",
@@ -72,6 +74,7 @@
     "venv",
     "vulhub",
     "wundergraph",
+    "xvzf",
     "zitadel"
   ]
 }

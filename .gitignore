@@ -7,3 +7,4 @@ gitleaks-report.json
 .env
 true
 **/.terraform/*
+*.pem

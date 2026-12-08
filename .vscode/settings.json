@@ -53,6 +53,7 @@
     ".gitleaksignore": true,
     ".groovylintrc.json": true,
     ".importlinter": true,
+    ".markdownlint.json": true,
     ".pre-commit-config.yaml": true,
     ".secrets.baseline": true,
     ".talismanrc": true,
