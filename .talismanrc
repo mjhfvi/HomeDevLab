@@ -1,6 +1,13 @@
 ---
+
 fileignoreconfig:
 
-- filename: kubernetes/manifests/security/vault/configurations/README.md
-  checksum: a7ad1b3a9c479a9f9b02e8d8e0661ddb2ab539012aac2ec852c9ce1794bf22ce
+- filename: kubernetes/manifests/docs-as-code/wikijs/values.yaml
+  checksum: ad341f4ad231ad1ff83456a9587e431acd8b109586526ad43596c3ef693d0bb6
+- filename: kubernetes/manifests/docs-as-code/backstage/values.example.yaml
+  checksum: c2db54b85d5dcdb654386be681a2260973ac2816eed8ed8e839d199dc1bced90
+- filename: kubernetes/manifests/docs-as-code/wikijs/values.example.yaml
+  checksum: fa4872ba3d09ae61d55735854b832af3efc9d986266c6ee50cf08c6bf425753d
+- filename: kubernetes/manifests/docs-as-code/backstage/values.yaml
+  checksum: 7da5d8ed64ee53e5f891248ad3d4d48a4f90d35e1527c2e8985c72896099b178
 version: "1.0"
