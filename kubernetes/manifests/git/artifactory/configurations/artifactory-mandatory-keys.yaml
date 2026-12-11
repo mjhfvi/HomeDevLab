@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: Secret
+metadata:
+  name: artifactory-mandatory-keys
+  namespace: git
+data:
+  join-key: >-
+    NjdhODlkNmIwNWE3N2IwNmY4ODMxMzcwZWQxY2Y5ODcxOTk0NDNkNjA4ZDEwMzZkZjA1ZmNmODFkOWY4MTliZg== # pragma: allowlist secret
+  master-key: >-
+    NjdhODlkNmIwNWE3N2IwNmY4ODMxMzcwZWQxY2Y5ODcxOTk0NDNkNjA4ZDEwMzZkZjA1ZmNmODFkOWY4MTliZg== # pragma: allowlist secret
+type: Opaque

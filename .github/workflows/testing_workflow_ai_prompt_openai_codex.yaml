@@ -31,7 +31,7 @@ jobs:
             You are a {{ language }} expert translator.
             You will be provided with text to translate to {{ language }}.
             Respond with nothing but the translated text.
-          prompt-file: README.md
+          prompt-file: PROMPT.md
           vars: |
             language: English
       # - name: Run Ai Prompt - test02

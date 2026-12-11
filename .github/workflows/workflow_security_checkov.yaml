@@ -1,0 +1,38 @@
+---
+name: Workflow Security Checkov Scanner
+on:  # yamllint disable-line rule:truthy
+  push:
+    branches: [main, master]
+    # paths-ignore:
+    #   - ''
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+  workflow_call:  # Allows this workflow to be called and reused by other workflows
+permissions: {}
+jobs:
+  build:
+    name: security-code-checkov-scanner
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
+      issues: write
+      pull-requests: write
+      statuses: write
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Build the image
+        run: docker build -t ${{ env.IMAGE_NAME }} ${{ env.IMAGE_PATH }}
+      - name: Run Checkov action
+        id: checkov
+        uses: bridgecrewio/checkov-action@99bb2caf247dfd9f03cf984373bc6043d4e32ebf
+        with:
+          quiet: true  # optional: display only failed checks
+          soft_fail: true  # optional: do not return an error code if there are failed checks
+          log_level: DEBUG  # optional: set log level. Default WARNING
+          docker_image: ${{ env.IMAGE_NAME }}  # define the name of the image to scan
+          dockerfile_path: ${{ format('{0}/Dockerfile', env.IMAGE_PATH) }} # path to the Dockerfile
+          container_user: 1000  # optional: Define what UID and / or what GID to run the container under to prevent permission issues
+          api-key: ${{ secrets.BC_API_KEY }}  # Bridgecrew API key stored as a GitHub secret

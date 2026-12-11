@@ -3,22 +3,22 @@ config:
   git.user: "gitops-user_octopus"
   git.email: "gitops-user@octopus-app.com"
   log.level: "info" # trace, debug, info, warn, error (default "info")
-  argocd.namespace: "infrastructure"
+  argocd.namespace: "delivery"
   interval: "2m0s"
   registries:
     - name: GitHub Container Registry
       prefix: ghcr.io
       api_url: https://ghcr.io # https://docker.pkg.github.com | https://ghcr.io
-      credentials: pullsecret:infrastructure/ghcr-registry-secret
+      credentials: pullsecret:delivery/ghcr-registry-secret
       default: true
-    - name: GitHub Container Registry Internal
-      prefix: ghcr.io
-      api_url: https://ghcr.io # https://docker.pkg.github.com | https://ghcr.io
-      credentials: pullsecret:infrastructure/ghcr-registry-secret-internal
-      default: false
+    # - name: GitHub Container Registry Internal
+    #   prefix: ghcr.io
+    #   api_url: https://ghcr.io # https://docker.pkg.github.com | https://ghcr.io
+    #   credentials: pullsecret:delivery/ghcr-registry-secret-internal
+    #   default: false
 
 metrics:
-  enabled: true
+  enabled: false
   # service:
   #   annotations: {}
   #   labels: {}
@@ -29,7 +29,7 @@ metrics:
     # relabelings: []
     # metricRelabelings: []
     # selector: {}
-    namespace: "observability"
+    namespace: "delivery"
     # additionalLabels: {}
 
 containerPorts:
