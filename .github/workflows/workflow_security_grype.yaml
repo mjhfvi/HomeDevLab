@@ -5,6 +5,8 @@ on:  # yamllint disable-line rule:truthy
     branches: [main]
   pull_request:
     branches: [main]
+  # schedule:
+  #   - cron: "0 2 * * *"
   workflow_dispatch:
   workflow_call:  # Allows this workflow to be called and reused by other workflows
 permissions: {}
@@ -23,7 +25,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - uses: TomTonic/grype_me@f979d755a4bbf3a1391ef67074b46d3ddcb88bda
         with:
-          scan: latest_release
+          scan: head
           description: |
             Nightly vulnerability scan of latest stable release.
             Includes application dependencies from source manifests.
