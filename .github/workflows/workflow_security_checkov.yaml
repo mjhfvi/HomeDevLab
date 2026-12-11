@@ -38,9 +38,9 @@ jobs:
           level: warning
           fail_level: error
           working_directory: .
-          skip_check: CKV_AWS_1 CKV_AWS_2
+          # skip_check: CKV_AWS_1 CKV_AWS_2
           framework: terraform,kubernetes
-          flags: --soft-fail
+          # flags: --soft-fail
           filter_mode: diff_context
 
       # - name: Run Checkov action
