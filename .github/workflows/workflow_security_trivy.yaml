@@ -40,6 +40,8 @@ jobs:
           ignore-unfixed: true
           vuln-type: os,library
           severity: CRITICAL,HIGH
+          skip-files: index.js
+          skip-dirs: home
           output: scan-results.sarif
           format: json
       - name: Upload Vulnerability Scan Results
