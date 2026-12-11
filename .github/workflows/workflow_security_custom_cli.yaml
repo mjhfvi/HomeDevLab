@@ -1,0 +1,47 @@
+---
+name: Security Custom CLI Scanner
+on:  # yamllint disable-line rule:truthy
+  # push:
+  #   branches: [main, master]
+  #  # paths-ignore:
+  #   #   - ''
+  # pull_request:
+  #   branches: [main, master]
+  workflow_dispatch:
+  workflow_call:  # Allows this workflow to be called and reused by other workflows
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: testing
+  IMAGE_TAG: '00'
+  IMAGE_PATH: kubernetes/manifests/automation/gha-runner-scale-set/configurations
+permissions: {}
+jobs:
+  build:
+    name: security-code-custom-cli-scanner
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
+      issues: write
+      pull-requests: write
+      statuses: write
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Install Tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y curl jq
+      - name: Build the image
+        run: docker build -t ${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG }} ${{ env.IMAGE_PATH }}
+      - name: Run Custom CLI Scanner
+        run: |-
+          # Example custom CLI command to scan the Docker image
+          # Replace this with your actual custom CLI command
+          echo "Scanning Docker image ${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG }} with custom CLI..."
+          # Example command (replace with your actual command)
+          custom-cli scan --image ${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG }} --output report.json
+          # Check if the scan was successful
+          if [ $? -ne 0 ]; then
+            echo "Custom CLI scan failed."
+            exit 1
