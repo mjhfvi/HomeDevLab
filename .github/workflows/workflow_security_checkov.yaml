@@ -37,7 +37,7 @@ jobs:
           reporter: github-pr-review
           level: warning
           fail_level: error
-          working_directory: terraform/
+          working_directory: .
           skip_check: CKV_AWS_1 CKV_AWS_2
           framework: terraform,kubernetes
           flags: --soft-fail
