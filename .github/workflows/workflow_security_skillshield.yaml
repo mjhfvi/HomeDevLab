@@ -1,5 +1,5 @@
 ---
-name: Workflow Security Trivy Scanner
+name: Workflow Security Skillshield Scanner
 on:  # yamllint disable-line rule:truthy
   # push:  # Triggers on any push event
   #   branches: [main]
@@ -10,7 +10,7 @@ on:  # yamllint disable-line rule:truthy
 permissions: {}
 jobs:
   build:
-    name: security-code-trivy-scanner
+    name: security-code-skillshield-scanner
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -21,12 +21,8 @@ jobs:
     steps:
       - name: Checkout Code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - name: Run Trivy vulnerability scanner
-        uses: aquasecurity/trivy-action@v0.36.0
+      - name: Run Skillshield vulnerability scanner
+        uses: obielin/skillshield@753d9f35cd46307e97cc2bde50d58e634370c7c1
+        id: skillshield
         with:
-          image-ref: docker.io/my-organization/my-app:${{ github.sha }}
-          format: table
-          exit-code: '1'
-          ignore-unfixed: true
-          vuln-type: os,library
-          severity: CRITICAL,HIGH
+          path: skills

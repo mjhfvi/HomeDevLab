@@ -1,5 +1,5 @@
 ---
-name: Workflow Ai PR-Agent
+name: Workflow Ai PR-Agent Codex
 on:  # yamllint disable-line rule:truthy
   # push:
   #   branches: [main, master]
