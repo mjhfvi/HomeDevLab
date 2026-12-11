@@ -25,12 +25,16 @@ on:  # yamllint disable-line rule:truthy
   #     - '!terragrunt/*'
   workflow_dispatch:
     inputs:
+      pr_number:
+        description: Pull Request number
+        required: false
+        inputs: ''
       Scan:
         description: Scan All Helmfile in Project
         required: false
         default: FullScan
         type: choice
-        options: [FullScan]
+        options: [FullScan, CustomScan]
   workflow_call:  # Allows this workflow to be called and reused by other workflows
 jobs:
   unittest:

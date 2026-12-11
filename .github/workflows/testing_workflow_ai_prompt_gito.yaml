@@ -2,12 +2,14 @@
 name: TESTING AI Code Review Gito
 on:
   # push:
-  #   branches: [main]
-  #   paths-ignore:
-  #     - 'config/**'
+  #   branches: [main, master]
+  #  # paths-ignore:
+  #   #   - ''
   # pull_request:
-  #   branches: [main]
-  #   types: [opened, synchronize, reopened]
+  #   branches: [main, master]
+  #   types: [opened, synchronize]
+  # schedule:
+  #   - cron: "0 2 * * *"
   workflow_dispatch:
   #   inputs:
   #     pr_number:
