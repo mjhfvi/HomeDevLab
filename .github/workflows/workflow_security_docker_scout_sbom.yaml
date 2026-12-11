@@ -15,8 +15,8 @@ env:
   IMAGE_PATH: kubernetes/manifests/automation/gha-runner-scale-set/configurations
   IMAGE_COMPARE_TO: ghcr.io/actions/actions-runner
   IMAGE_COMPARE_TAG: 2.339.0
-  USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
-  PASSWORD: ${{ secrets.DOCKERHUB_TOKEN }}
+  DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+  DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
 permissions: {}
 jobs:
   build:
