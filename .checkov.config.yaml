@@ -10,7 +10,7 @@ evaluate-variables: true
 external-checks-dir: [sample-dir]
 external-modules-download-path: .external_modules
 framework: [all]
-output: cli
+# output: cli
 quiet: true
 # repo-id: prisma-cloud/sample-repo
 skip-check: [CKV_DOCKER_3, CKV_DOCKER_2]
