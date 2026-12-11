@@ -36,12 +36,12 @@ jobs:
         with:
           # image-ref: docker.io/${{ secrets.DOCKER_REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.sha }}
           image-ref: docker.io/${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG }}
-          format: table
           exit-code: '1'
           ignore-unfixed: true
           vuln-type: os,library
           severity: CRITICAL,HIGH
           output: scan-results.sarif
+          format: json
       - name: Upload Vulnerability Scan Results
         uses: actions/upload-artifact@v4
         with:
