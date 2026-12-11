@@ -1,9 +1,15 @@
 ---
 name: Ansible Unit Tests
 on:
-  push:
-    branches: [main]
-  pull_request:
+  # push:
+  #   branches: [main, master]
+  #  # paths-ignore:
+  #   #   - ''
+  # pull_request:
+  #   branches: [main, master]
+  #   types: [opened, synchronize]
+  workflow_dispatch:
+  workflow_call:  # Allows this workflow to be called and reused by other workflows
 jobs:
   unit-tests:
     name: Unit Tests (Ansible ${{ matrix.ansible-core }} / Python ${{ matrix.python }})

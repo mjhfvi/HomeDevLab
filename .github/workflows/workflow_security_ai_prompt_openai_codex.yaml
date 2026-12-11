@@ -1,13 +1,13 @@
 ---
 name: Workflow Ai PR-Agent
 on:  # yamllint disable-line rule:truthy
-  push:
-    branches: [main, master]
-    # paths-ignore:
-    #   - ''
-  pull_request:
-    branches: [main, master]
-    types: [opened, synchronize]
+  # push:
+  #   branches: [main, master]
+  #  # paths-ignore:
+  #   #   - ''
+  # pull_request:
+  #   branches: [main, master]
+  #   types: [opened, synchronize]
   workflow_dispatch:
   workflow_call:  # Allows this workflow to be called and reused by other workflows
 permissions: {}
