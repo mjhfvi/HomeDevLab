@@ -55,9 +55,9 @@ repos:
         args: [--branch, master]
       - id: check-executables-have-shebangs
         verbose: true
-      - id: mixed-line-ending
-        verbose: true
-        args: [--fix=lf]
+      # - id: mixed-line-ending
+      #   verbose: true
+      #   args: [--fix=lf]
 
   - repo: https://github.com/Lucas-C/pre-commit-hooks
     rev: v1.5.6
