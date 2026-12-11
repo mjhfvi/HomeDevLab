@@ -1,0 +1,35 @@
+---
+name: Workflow Security Trivy Scanner
+on:  # yamllint disable-line rule:truthy
+  push:
+    branches: [main, master]
+    # paths-ignore:
+    #   - ''
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+  workflow_call:  # Allows this workflow to be called and reused by other workflows
+permissions: {}
+jobs:
+  build:
+    name: security-code-trivy-scanner
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
+      issues: write
+      pull-requests: write
+      statuses: write
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Run Trivy vulnerability scanner
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
+        with:
+          image-ref: docker.io/${{ secrets.DOCKER_REGISTRY }}/${{ env.IMAGE_NAME }}:${{
+            github.sha }}
+          format: table
+          exit-code: '1'
+          ignore-unfixed: true
+          vuln-type: os,library
+          severity: CRITICAL,HIGH
