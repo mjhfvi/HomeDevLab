@@ -3,26 +3,26 @@ name: Code Kubernetes Manifest Validation
 on:  # yamllint disable-line rule:truthy
   push:
     branches: [main]
-    paths: ['**/*.yaml']
-    paths-ignore:
-      - .github/*
-      - .jenkins/*
-      - ansible/*
-      - documentation/*
-      - kubernetes/manifests
-      - kubernetes/templates
-      - terragrunt/*
+    paths:
+      - '**/*.yaml'
+      - '!.github/*'
+      - '!.jenkins/*'
+      - '!ansible/*'
+      - '!documentation/*'
+      - '!kubernetes/manifests'
+      - '!kubernetes/templates'
+      - '!terragrunt/*'
   pull_request:
     branches: [main]
-    paths: ['**/*.yaml']
-    paths-ignore:
-      - .github/*
-      - .jenkins/*
-      - ansible/*
-      - documentation/*
-      - kubernetes/manifests
-      - kubernetes/templates
-      - terragrunt/*
+    paths:
+      - '**/*.yaml'
+      - '!.github/*'
+      - '!.jenkins/*'
+      - '!ansible/*'
+      - '!documentation/*'
+      - '!kubernetes/manifests'
+      - '!kubernetes/templates'
+      - '!terragrunt/*'
   workflow_dispatch:
     inputs:
       Scan:
