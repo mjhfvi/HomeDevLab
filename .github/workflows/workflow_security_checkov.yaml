@@ -36,7 +36,7 @@ jobs:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           reporter: github-pr-review
           level: warning
-          fail_level: error
+          fail_level: warning
           working_directory: .
           # skip_check: CKV_AWS_1 CKV_AWS_2
           framework: kubernetes,terraform
