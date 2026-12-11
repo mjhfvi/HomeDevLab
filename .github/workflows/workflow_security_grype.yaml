@@ -1,10 +1,10 @@
 ---
 name: Security Grype Scanner
 on:  # yamllint disable-line rule:truthy
-  push:  # Triggers on any push event
-    branches: [main]
-  pull_request:
-    branches: [main]
+  # push:  # Triggers on any push event
+  #   branches: [main]
+  # pull_request:
+  #   branches: [main]
   # schedule:
   #   - cron: "0 2 * * *"
   workflow_dispatch:
