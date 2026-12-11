@@ -9,6 +9,10 @@ on:  # yamllint disable-line rule:truthy
     branches: [main, master]
   workflow_dispatch:
   workflow_call:  # Allows this workflow to be called and reused by other workflows
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: ${{ testing:00 }}
+  IMAGE_PATH: ${{ kubernetes/manifests/automation/gha-runner-scale-set/configurations }}
 permissions: {}
 jobs:
   build:

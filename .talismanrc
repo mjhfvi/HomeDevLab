@@ -2,36 +2,8 @@
 
 fileignoreconfig:
 
-- filename: .github/runner/SCRIPT.md
-  checksum: b2a0b3199f71551df2f94a259761e62177909c2c8c6d5ca0c64ed012f75c533b
-- filename: kubernetes/manifests/git/artifactory/values.yaml
-  checksum: 9f39e40bc187a19914cf9770c346ecac1e0d1e88b4ac3c97af7d3a8bd06573b3
-- filename: kubernetes/manifests/git/nexus3/configurations/README.md
-  checksum: fd048bf9caefe9c1c4169a4cc27f84eb2193645d09b24531dbbb3d9c8d881c86
-- filename: kubernetes/manifests/delivery/argo-cd/argo-image-updater/values.yaml
-  checksum: b8012630492669cfd4455b508c08ea2fdb94aeb304b2fe006b4c1bf10174360d
-- filename: kubernetes/manifests/git/artifactory/configurations/README.md
-  checksum: e856a532cae50eb3b35d3c29e759950077cdf5518e6704f95db0b09d55bf8756
-- filename: kubernetes/manifests/git/nexus3/values.example.yaml
-  checksum: 1fa863f84a7b387b56100bc4ee9d188370dc02bb7cd32ed44c09370e950f5fb1
-- filename: kubernetes/manifests/git/nexus3/values.yaml
-  checksum: ed1bda1557eea9d191e23586784fb473bef74bba4b36bc86bffeeb37f7000599
-- filename: .github/workflows/workflow_security_grype.yaml
-  checksum: 619487b8757898d439d9b810f01347b35f4643b880f48159c60964fc79c9b33d
-- filename: .github/workflows/workflow_security_ai_prompt_openai_codex.yaml
-  checksum: 13d65f848a61fce369b3ae7de234e7d488687c59e846a6e7db0a2b629d5398ad
-- filename: .github/workflows/workflow_security_checkov.yaml
-  checksum: 4d4eed8a09f3a6f8a6fb78f94684b161aa985912365bcf0bd16fc023033f1449
-- filename: .github/workflows/workflow_security_hcs.yaml
-  checksum: 9c5f123a4071b88a1878abedb8ff43b48423cec970cc0f65e2ede3f6b925da6d
-- filename: kubernetes/manifests/git/artifactory/configurations/artifactory-mandatory-keys.yaml
-  checksum: 66ca5c3aaed99fa17f778a302ef7973dbfbb9ec16d7f5c617b0827e37dcc8b8e
-- filename: kubernetes/manifests/automation/gha-runner-scale-set/values.yaml
-  checksum: 4feae743725300e924df1f13d2d58618803d205f871db523dc7fcd9ba7ff24b8
-- filename: kubernetes/manifests/git/nexus3/configurations/secret-root-password.yaml
-  checksum: 8b144133a03e6d53df9c2e0185b0dacaace02efde5d420926cb96e80be984b08
 - filename: kubernetes/manifests/automation/gha-runner-scale-set/configurations/dockerfile
-  checksum: c0d275c40a4f01175cab424210c7dd26dcfd8b1b669e96745dd4836422c765b8
-- filename: kubernetes/manifests/automation/gha-runner-scale-set/values.example.yaml
-  checksum: 68eb78cc877a70669b3b2b0ab1e4f502c71362efedcd344e4b5e9fa25aadc13c
+  checksum: 79713ba2759b1cd5e62b812f1341d7718f314483c20712a0f0851587bfacbef7
+- filename: .github/workflows/workflow_security_checkov.yaml
+  checksum: 30a8d8ed087007a12a5e2a87beed86a6b9dadecbf231d6b1950324ef0013e352
 version: "1.0"
