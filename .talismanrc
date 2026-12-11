@@ -2,8 +2,6 @@
 
 fileignoreconfig:
 
-- filename: kubernetes/manifests/automation/gha-runner-scale-set/configurations/dockerfile
-  checksum: 79713ba2759b1cd5e62b812f1341d7718f314483c20712a0f0851587bfacbef7
 - filename: .github/workflows/workflow_security_checkov.yaml
-  checksum: 30a8d8ed087007a12a5e2a87beed86a6b9dadecbf231d6b1950324ef0013e352
+  checksum: 63a148293f9b7ee6498d4a614028832bc5d1ed1048af9d4b1f61b403c686fa3b
 version: "1.0"
