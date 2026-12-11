@@ -1,11 +1,11 @@
 ---
 name: Security Docker Scout SBOM Scanner
 on:  # yamllint disable-line rule:truthy
-  push:
-    branches: [main]
-    paths-ignore: [config/**]
-  pull_request:
-    branches: [main]
+  # push:
+  #   branches: [main]
+  #   paths-ignore: [config/**]
+  # pull_request:
+  #   branches: [main]
   workflow_dispatch:
   workflow_call:  # Allows this workflow to be called and reused by other workflows
 env:

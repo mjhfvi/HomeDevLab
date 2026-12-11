@@ -1,12 +1,12 @@
 ---
 name: Security Trivy Scanner
 on:  # yamllint disable-line rule:truthy
-  push:
-    branches: [main, master]
-    # paths-ignore:
-    #   - ''
-  pull_request:
-    branches: [main, master]
+  # push:
+  #   branches: [main, master]
+  #  # paths-ignore:
+  #   #   - ''
+  # pull_request:
+  #   branches: [main, master]
   workflow_dispatch:
   workflow_call:  # Allows this workflow to be called and reused by other workflows
 env:

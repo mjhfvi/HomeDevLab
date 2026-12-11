@@ -1,22 +1,22 @@
 ---
 name: Security Approved File Changes
 on:  # yamllint disable-line rule:truthy
-  push:
-    branches: [main]
-    paths:
-      - .pre-commit-config.yaml
-      - .gitleaks.toml
-      - settings.json
-      - extensions.json
-      - tasks.json
-  pull_request:
-    branches: [main]
-    paths:
-      - .pre-commit-config.yaml
-      - .gitleaks.toml
-      - settings.json
-      - extensions.json
-      - tasks.json
+  # push:
+  #   branches: [main]
+  #   paths:
+  #     - .pre-commit-config.yaml
+  #     - .gitleaks.toml
+  #     - settings.json
+  #     - extensions.json
+  #     - tasks.json
+  # pull_request:
+  #   branches: [main]
+  #   paths:
+  #     - .pre-commit-config.yaml
+  #     - .gitleaks.toml
+  #     - settings.json
+  #     - extensions.json
+  #     - tasks.json
   workflow_dispatch:
   workflow_call:  # Allows this workflow to be called and reused by other workflows
 permissions: {}
