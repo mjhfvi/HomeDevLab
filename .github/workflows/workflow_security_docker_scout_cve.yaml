@@ -50,12 +50,6 @@ jobs:
           ignore-unchanged: true
           only-fixed: true
           organization: ${{ github.repository_owner }}
-      - name: Upload SARIF result
-        id: upload-sarif
-        # if: ${{ github.event_name != 'pull_request_target' }}
-        uses: github/codeql-action/upload-sarif@v2
-        with:
-          sarif_file: ${{ steps.docker-scout.outputs.sarif }}
       # - name: Run Ai Prompt
       #   uses: v-fidelusaleksander/prompt-action@v2
       #   with:
