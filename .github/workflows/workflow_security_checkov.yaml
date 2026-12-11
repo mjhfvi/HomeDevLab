@@ -40,5 +40,5 @@ jobs:
           working_directory: .
           # skip_check: CKV_AWS_1 CKV_AWS_2
           framework: kubernetes,terraform
-          flags: --hard-fail-on CKV_K8S_13
+          flags: --hard-fail-on HIGH,CKV_AWS_*
           filter_mode: diff_context
