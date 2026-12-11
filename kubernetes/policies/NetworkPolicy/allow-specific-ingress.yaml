@@ -1,0 +1,18 @@
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-specific-ingress
+  namespace: default
+spec:
+  podSelector:
+    matchLabels:
+      app: myapp
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              project: myproject
+          podSelector:
+            matchLabels:
+              role: frontend

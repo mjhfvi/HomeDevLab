@@ -1,0 +1,26 @@
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: refined-combined-policy
+  namespace: default
+spec:
+  podSelector:
+    matchLabels:
+      app: myapp
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              project: myproject
+          podSelector:
+            matchLabels:
+              role: frontend
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              project: myproject
+          podSelector:
+            matchLabels:
+              role: backend
