@@ -2,5 +2,5 @@
 fileignoreconfig:
 
 - filename: .github/workflows/workflow_security_docker_scout_cve.yaml
-  checksum: 5d71bb783a03bc02ad9ce354a4a564bfd2cbd286c31ebbcf4b824935642a8488
+  checksum: 458e5e9b3319819660bf4dcfd3d19d75d8311207ea30be04c3e80c9604d53810
 version: "1.0"
