@@ -9,6 +9,11 @@ on:  # yamllint disable-line rule:truthy
     branches: [main, master]
   workflow_dispatch:
   workflow_call:  # Allows this workflow to be called and reused by other workflows
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: testing
+  IMAGE_TAG: '00'
+  IMAGE_PATH: kubernetes/manifests/automation/gha-runner-scale-set/configurations
 permissions: {}
 jobs:
   build:
@@ -28,8 +33,8 @@ jobs:
       - name: Run Trivy vulnerability scanner
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
         with:
-          image-ref: docker.io/${{ secrets.DOCKER_REGISTRY }}/${{ env.IMAGE_NAME }}:${{
-            github.sha }}
+          # image-ref: docker.io/${{ secrets.DOCKER_REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.sha }}
+          image-ref: docker.io/${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG }}
           format: table
           exit-code: '1'
           ignore-unfixed: true

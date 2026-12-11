@@ -2,6 +2,6 @@
 
 fileignoreconfig:
 
-- filename: .github/workflows/workflow_security_skillshield.yaml
-  checksum: c0dfda0a736a245203f7f3546d5a168add64f11deb1464f36e951da735898f17
+- filename: .github/workflows/workflow_security_trivy.yaml
+  checksum: cf63428ba07a3923aec6c76d8874b684ed1fdc6c018e0eb1825f818c5241f322
 version: "1.0"
