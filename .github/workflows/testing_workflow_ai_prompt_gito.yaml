@@ -1,5 +1,5 @@
 ---
-name: TESTING Gito AI Code Review
+name: TESTING AI Code Review Gito
 on:
   # push:
   #   branches: [main]

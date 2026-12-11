@@ -1,5 +1,5 @@
 ---
-name: Code Helmfile Unit Test Modified Files
+name: Code Kubernetes Manifest Validation
 on:  # yamllint disable-line rule:truthy
   push:
     branches: [main]
