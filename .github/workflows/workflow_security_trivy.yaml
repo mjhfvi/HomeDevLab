@@ -1,5 +1,5 @@
 ---
-name: Workflow Security Trivy Scanner
+name: Security Trivy Scanner
 on:  # yamllint disable-line rule:truthy
   push:
     branches: [main, master]

@@ -1,5 +1,5 @@
 ---
-name: Workflow Security Grype Scanner
+name: Security Grype Scanner
 on:  # yamllint disable-line rule:truthy
   # push:  # Triggers on any push event
   #   branches: [main]

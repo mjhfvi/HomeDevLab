@@ -1,20 +1,14 @@
 ---
-name: Workflow Security Docker Scout Scanner
+name: Security Docker Scout SBOM Scanner
 on:  # yamllint disable-line rule:truthy
-  push:
-    branches: [main, master]
-    # paths-ignore:
-    #   - ''
-  pull_request:
-    branches: [main, master]
+  # push:
+  #   branches: [main]
+  #   paths-ignore:
+  #     - 'config/**'
+  # pull_request:
+  #   branches: [main]
   workflow_dispatch:
   workflow_call:  # Allows this workflow to be called and reused by other workflows
-env:
-  REGISTRY: ghcr.io
-  IMAGE_NAME: testing
-  IMAGE_TAG: '00'
-  IMAGE_PATH: kubernetes/manifests/automation/gha-runner-scale-set/configurations
-  COMPARE_TAG: '01'
 permissions: {}
 jobs:
   build:
@@ -29,12 +23,10 @@ jobs:
     steps:
       - name: Checkout Code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - name: Build the image
-        run: docker build -t ${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG }} ${{ env.IMAGE_PATH }}
-      - name: Docker Scout
+      - name: Docker Scout SBOM Scanner
         id: docker-scout
-        if: ${{ github.event_name == 'pull_request' }}
-        uses: docker/scout-action@b265cd48f8a1451d2680815b3e8dc4ed65ee16e7
+        # if: ${{ github.event_name == 'pull_request' }}
+        uses: docker/scout-action@e7e2a72bf1485d10a58f30696b6c513b261ce4fa
         with:
           command: compare
           image: ${{ steps.meta.outputs.tags }}

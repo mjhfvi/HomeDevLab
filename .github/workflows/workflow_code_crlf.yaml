@@ -1,5 +1,5 @@
 ---
-name: Workflow Code CRLF Line Endings
+name: Code CRLF Line Endings
 on:  # yamllint disable-line rule:truthy
   # push:
   #   branches: [main]

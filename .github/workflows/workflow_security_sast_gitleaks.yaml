@@ -1,5 +1,5 @@
 ---
-name: Workflow Security Gitleaks
+name: Security Gitleaks
 on:  # yamllint disable-line rule:truthy
   # push:
   #   branches: [main]

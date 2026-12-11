@@ -1,5 +1,5 @@
 ---
-name: Workflow Security Shieldbot
+name: Security Shieldbot
 on:  # yamllint disable-line rule:truthy
   # push:
   #   branches: [main]

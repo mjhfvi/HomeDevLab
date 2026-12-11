@@ -1,5 +1,5 @@
 ---
-name: Workflow Security Checkov Scanner
+name: Security Checkov Scanner
 on:  # yamllint disable-line rule:truthy
   push:
     branches: [main, master]

@@ -1,5 +1,5 @@
 ---
-name: Docker Image Layer Size Diff
+name: Security Docker Image Layer Size Diff
 on:
   # push:
   #   branches: [main, master]

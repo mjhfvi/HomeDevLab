@@ -1,5 +1,5 @@
 ---
-name: Workflow Code Python Ruff Linter
+name: Code Python Ruff Linter
 on:  # yamllint disable-line rule:truthy
   # push:
   #   branches: [main]

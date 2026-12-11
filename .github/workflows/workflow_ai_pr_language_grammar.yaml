@@ -1,5 +1,5 @@
 ---
-name: Workflow Ai PR Language and Grammar Check
+name: Ai PR Language and Grammar Check
 on:  # yamllint disable-line rule:truthy
   # push:
   #   branches: [main]

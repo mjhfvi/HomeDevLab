@@ -1,5 +1,5 @@
 ---
-name: Workflow Ai Code Quality Markdown
+name: Ai Code Quality Markdown
 on:  # yamllint disable-line rule:truthy
   # push:
   #   branches: [main]

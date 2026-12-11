@@ -1,5 +1,5 @@
 ---
-name: Workflow Security Aguara
+name: Security Aguara
 on:  # yamllint disable-line rule:truthy
   # push:
   #   branches: [main]

@@ -1,5 +1,5 @@
 ---
-name: Workflow Security Approved File Changes
+name: Security Approved File Changes
 on:  # yamllint disable-line rule:truthy
   push:
     branches: [main]

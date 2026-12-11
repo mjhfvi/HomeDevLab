@@ -1,5 +1,5 @@
 ---
-name: Workflow Ai PR Code Quality Ansible
+name: Ai PR Code Quality Ansible
 on:  # yamllint disable-line rule:truthy
   # push:
   #   branches: [main]

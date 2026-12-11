@@ -1,13 +1,19 @@
 ---
 name: TESTING Gito AI Code Review
 on:
+  # push:
+  #   branches: [main]
+  #   paths-ignore:
+  #     - 'config/**'
   # pull_request:
+  #   branches: [main]
   #   types: [opened, synchronize, reopened]
-  # workflow_dispatch:
+  workflow_dispatch:
   #   inputs:
   #     pr_number:
   #       description: Pull Request number
   #       required: true
+  workflow_call:  # Allows this workflow to be called and reused by other workflows
 jobs:
   review:
     runs-on: ubuntu-latest

@@ -1,5 +1,5 @@
 ---
-name: Workflow Security Talisman
+name: Security Talisman
 on:  # yamllint disable-line rule:truthy
   # push:
   #   branches: [main]

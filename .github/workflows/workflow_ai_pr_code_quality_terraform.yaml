@@ -1,5 +1,5 @@
 ---
-name: Workflow Ai PR Code Quality Terraform
+name: Ai PR Code Quality Terraform
 on:  # yamllint disable-line rule:truthy
   # push:
   #   branches: [main]

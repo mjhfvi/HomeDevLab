@@ -1,5 +1,5 @@
 ---
-name: Workflow Code Linter
+name: Code Linter
 on:  # yamllint disable-line rule:truthy
   # push:
   #   branches: [main]

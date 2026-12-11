@@ -1,5 +1,5 @@
 ---
-name: Ansible Unit Tests
+name: Code Ansible Unit Tests
 on:
   # push:
   #   branches: [main, master]
