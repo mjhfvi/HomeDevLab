@@ -1,5 +1,5 @@
 ---
 fileignoreconfig:
-  - filename: .github/workflows/workflow_security_kics.yaml
-    checksum: 5dbd53ff77c962f4c2a10a8d1a02e2f7fe6111adc9eff9e7dedc6441adfb6fe3
+  - filename: .github/workflows/workflow_security_pentesting_testing_nikto.yaml
+    checksum: 6146b1f2b5b32d838d19fc5f5508669e3c9e693d8287b704353847b90d2fe494
 version: "1.0"

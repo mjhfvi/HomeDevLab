@@ -1,5 +1,5 @@
 ---
-name: Security Custom CLI Scanner
+name: CUSTOM CLI Tool
 on:  # yamllint disable-line rule:truthy
   # push:
   #   branches: [main, master]
@@ -51,9 +51,8 @@ jobs:
       - name: Run Custom CLI Scanner
         run: |-
           # Example custom CLI command to scan the Docker image
-          # Replace this with your actual custom CLI command
           echo "Scanning Docker image ${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG }} with custom CLI..."
-          # Example command (replace with your actual command)
+          # run command
           custom-cli scan --image ${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG }} --output report.json
           # Check if the scan was successful
           if [ $? -ne 0 ]; then

@@ -1,5 +1,5 @@
 ---
-name: Security Docker Exec Tool
+name: CUSTOM Docker Exec Tool
 on:  # yamllint disable-line rule:truthy
   # push:
   #   branches: [main, master]
