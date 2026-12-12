@@ -1,5 +1,5 @@
 ---
-name: Security Docker Exec Tool
+name: Security Trivy Scanner Docker Exec Tool
 on:  # yamllint disable-line rule:truthy
   # push:
   #   branches: [main, master]
