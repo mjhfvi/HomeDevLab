@@ -37,10 +37,17 @@ jobs:
     steps:
       - name: Checkout Code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - name: Run Ai Prompt
-        uses: v-fidelusaleksander/prompt-action@v2
+      - name: Ai Security Review Agent
+        id: ai-security-prompt
+        uses: mattzcarey/shippie@c70064c83192f17c7725489f7227fb8441ae51f3
         with:
-          system-prompt: |
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          MODEL: ${{ secrets.OPENAI_MODEL }}
+          THINKING_LEVEL: medium
+          REVIEW_LANGUAGE: English
+          IGNORE: '**/*.txt,**/*.yml,**/*.yaml,**/*.groovy,**/*.ts,**/*.hcl,**/*.py,'
+          CUSTOM_INSTRUCTIONS: |-
             You are a Senior DevSecOps Engineer reviewing a Pull Request diff. Write your review directly to the author in a sharp, peer-to-peer developer voice—short, direct, and actionable. Cut compliance jargon, filler, and lectures.
 
             ### Rules

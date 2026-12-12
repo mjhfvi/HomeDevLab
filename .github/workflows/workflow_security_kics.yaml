@@ -1,0 +1,35 @@
+---
+name: Workflow Security Kics Scanner
+on:  # yamllint disable-line rule:truthy
+  push:
+    branches: [main, master]
+    # paths-ignore:
+    #   - ''
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+  workflow_call:  # Allows this workflow to be called and reused by other workflows
+permissions: {}
+jobs:
+  build:
+    name: security-code-kics-scanner
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
+      issues: write
+      pull-requests: write
+      statuses: write
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: run kics Scan
+        uses: checkmarx/kics-github-action@5452991e26981bafd49ea1b871c116e49b27fdb7
+        with:
+          # scanning two directories: ./terraform/ ./cfn-templates/ plus a single file
+          path: terraform,cfn-templates,my-other-sub-folder/Dockerfile
+          output_path: myResults/
+      # Display the results in json format
+      - name: display kics results
+        run: |-
+          cat myResults/results.json

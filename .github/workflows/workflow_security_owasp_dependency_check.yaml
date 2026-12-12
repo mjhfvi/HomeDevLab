@@ -1,0 +1,38 @@
+---
+name: Workflow Security Trivy Scanner
+on:  # yamllint disable-line rule:truthy
+  push:
+    branches: [main, master]
+    # paths-ignore:
+    #   - ''
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+  workflow_call:  # Allows this workflow to be called and reused by other workflows
+permissions: {}
+jobs:
+  build:
+    name: security-code-trivy-scanner
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
+      issues: write
+      pull-requests: write
+      statuses: write
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      # Generates a BoM and uploads it to OWASP Dependency Track
+      - name: Generates BoM and upload to OWASP DTrack
+        id: riskscoreFromDT
+        uses: Quobis/action-owasp-dependecy-track-check@c43caea673149b0ba87e94a2dbb16a15aaa88065
+        with:
+          url: https://dtrack.quobis.com
+          key: ${{ secrets.SECRET_OWASP_DT_KEY }}
+          language: python
+
+      # Show the risk score output
+      - name: Get the output time
+        run: echo "The risk score of the project is ${{ steps.riskscoreFromDT.outputs.riskscore }}"

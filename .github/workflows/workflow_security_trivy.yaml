@@ -44,7 +44,7 @@ jobs:
       - name: Build Docker Image
         run: docker build -t ${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG }} ${{ env.IMAGE_PATH }}
       - name: Run Trivy vulnerability scanner
-        id: trivy-scan
+        id: security-scan
         # continue-on-error: true
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
         with:
@@ -239,3 +239,8 @@ jobs:
       #     type: oncall-page
       #     to: "+15551234567"
       #     message: "Failed: ${{ github.repository }} (${{ github.run_id }})"
+      - name: Fail job at end of steps if check failed
+        if: always() && steps.security-scan.outcome == 'failure'
+        run: |-
+          echo "Blocking PR: security scan failed."
+          exit 1
