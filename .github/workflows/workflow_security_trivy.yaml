@@ -242,5 +242,5 @@ jobs:
       - name: Fail job at end of steps if check failed
         if: always() && steps.security-scan.outcome == 'failure'
         run: |-
-          echo "Blocking PR: security scan failed."
+          echo "Blocking PR: security scan failed, After Ai review, please check the scan-results.sarif artifact for details."
           exit 1
