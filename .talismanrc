@@ -1,18 +1,6 @@
 ---
 fileignoreconfig:
 
-- filename: kubernetes/manifests/security/dependency-track/values.yaml
-  checksum: 0e9066391fb032e5289b943f018f7db2a71d366d21f3b3f1b0dbab7202323156
-- filename: kubernetes/manifests/security/dependency-track/values.example.yaml
-  checksum: ff919813044e44c8c1783ab3e149d14e7ce25f9cb133b0b1558f3bc6a571d2d7
-- filename: .github/workflows/workflow_security_ai_prompt_openai_codex.yaml
-  checksum: c2953a97d7ddf228e74d6150a495b99ead50f55e2cc906b97a93c7be31555b2a
-- filename: .github/workflows/workflow_security_kics.yaml
-  checksum: 2c91728c17617e2720615a4a4f25e7362466b440d54196a84b625a118372d50a
-- filename: .github/workflows/workflow_security_tfsec.yaml
-  checksum: 29e70d0c5dd2bfd3a3c7d9f07cb0af734f70a6f2a2e81ec6e7ba0bbdcc94a5e5
-- filename: .github/workflows/workflow_security_owasp_dependency_check.yaml
-  checksum: 7d80de88fbdd6de36359344e5e1a0f9a4ce6c139fc04986d1f34910752742878
-- filename: .github/workflows/workflow_security_sast_gitleaks.yaml
-  checksum: 912d4f64029dcd5d466d0c3adeaec6e2392b43a08d1057d62eb2774af9600df2
+- filename: .github/workflows/workflow_security_docker_exec.yaml
+  checksum: c70fe34e54f8914e07a745e69ecc25b8a4ce3b343324c46ee6f6310f88022cc6
 version: "1.0"
