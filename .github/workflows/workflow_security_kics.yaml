@@ -23,12 +23,27 @@ jobs:
     steps:
       - name: Checkout Code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - name: run kics Scan
+      - name: Run kics Scan
         uses: checkmarx/kics-github-action@5452991e26981bafd49ea1b871c116e49b27fdb7
         with:
           path: continuous_testing,llm,vault
-          output_path: myResults/
-      # Display the results in json format
-      - name: display kics results
-        run: |-
-          cat myResults/results.json
+          ## when provided with a directory on output_path
+          ## it will generate the specified reports file named 'results.{extension}'
+          ## in this example it will generate:
+          # - results-dir/results.json
+          # - results-dir/results.sarif
+          ignore_on_exit: results
+          output_path: results-dir
+          platform_type: terraform
+          output_formats: json,sarif
+          exclude_paths: continuous_testing,llm,vault
+          ## seek query id in it's metadata.json
+          # exclude_queries: 0437633b-daa6-4bbc-8526-c0d2443b946e
+      - name: Show results
+        run: |
+          cat results-dir/results.sarif
+          cat results-dir/results.json
+      - name: Upload SARIF file
+        uses: github/codeql-action/upload-sarif@38112626f97ac1fd7acf3df7ebca51f4677c1b38
+        with:
+          sarif_file: results-dir/results.sarif
