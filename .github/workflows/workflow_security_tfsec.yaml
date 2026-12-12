@@ -1,5 +1,5 @@
 ---
-name: Workflow Security Tfsec Scanner
+name: Security Tfsec Scanner
 on:  # yamllint disable-line rule:truthy
   # push:
   #   branches: [main, master]

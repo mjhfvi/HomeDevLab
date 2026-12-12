@@ -1,5 +1,5 @@
 ---
-name: Workflow Security Kics Scanner
+name: Security Kics Scanner
 on:  # yamllint disable-line rule:truthy
   push:
     branches: [main, master]

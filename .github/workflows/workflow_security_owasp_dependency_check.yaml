@@ -1,5 +1,5 @@
 ---
-name: Workflow Security owasp Dependency Track
+name: Security owasp Dependency Track
 on:  # yamllint disable-line rule:truthy
   # push:
   #   branches: [main, master]
