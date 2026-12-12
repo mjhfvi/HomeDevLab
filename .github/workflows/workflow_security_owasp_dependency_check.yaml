@@ -1,5 +1,5 @@
 ---
-name: Security owasp Dependency Track
+name: Security OWASP Dependency Track
 on:  # yamllint disable-line rule:truthy
   # push:
   #   branches: [main, master]
@@ -36,16 +36,12 @@ jobs:
     steps:
       - name: Checkout Code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-
-      # Generates a BoM and uploads it to OWASP Dependency Track
-      - name: Generates BoM and upload to OWASP DTrack
-        id: riskscoreFromDT
+      - name: Generates BOM and upload to OWASP Dependency Track
+        id: dependency-track
         uses: Quobis/action-owasp-dependecy-track-check@c43caea673149b0ba87e94a2dbb16a15aaa88065
         with:
           url: https://localhost:8080
           key: ${{ secrets.SECRET_OWASP_DT_KEY }}
           language: python
-
-      # Show the risk score output
       - name: Get the output time
-        run: echo "The risk score of the project is ${{ steps.riskscoreFromDT.outputs.riskscore }}"
+        run: echo "The risk score of the project is ${{ steps.dependency-track.outputs.riskscore }}"

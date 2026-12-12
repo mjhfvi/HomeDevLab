@@ -1,0 +1,46 @@
+---
+name: Security OWASP Noir
+on:  # yamllint disable-line rule:truthy
+  # push:
+  #   branches: [main, master]
+  #  # paths-ignore:
+  #   #   - ''
+  # pull_request:
+  #   branches: [main, master]
+  # schedule:
+  #   - cron: "0 2 * * *"
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: Pull Request number
+        required: false
+        inputs: ''
+      Scan:
+        description: Scan All Helmfile in Project
+        required: false
+        default: FullScan
+        type: choice
+        options: [FullScan, CustomScan]
+  workflow_call:  # Allows this workflow to be called and reused by other workflows
+permissions: {}
+jobs:
+  build:
+    name: security-code-owasp-noir
+    runs-on: self-hosted
+    permissions:
+      contents: read
+      packages: read
+      issues: write
+      pull-requests: write
+      statuses: write
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Run OWASP Noir
+        id: noir
+        uses: owasp-noir/noir@1737d548080d95ef2420978c42c2c0672b149495
+        with:
+          base_path: .
+          output_file: noir-results.json
+      - name: Display results
+        run: jq . noir-results.json
