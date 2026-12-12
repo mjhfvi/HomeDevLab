@@ -20,6 +20,7 @@
     "crossplane",
     "dagster",
     "dearmor",
+    "dependencytrack",
     "devtron",
     "dpkg",
     "fastapi",

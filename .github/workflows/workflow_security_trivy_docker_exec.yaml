@@ -27,6 +27,7 @@ env:
   IMAGE_NAME: testing
   IMAGE_TAG: '00'
   IMAGE_PATH: kubernetes/manifests/automation/gha-runner-scale-set/configurations
+  DB-REPOSITORY: ghcr.io/aquasecurity/trivy-db
 permissions: {}
 jobs:
   build:
@@ -53,4 +54,4 @@ jobs:
             -w /workspace \
             -e CI=true \
             aquasec/trivy \
-            config /workspace
+            config /workspace --db-repository ${{ env.DB-REPOSITORY }} --exit-code 1 --severity HIGH,CRITICAL --ignore-unfixed --no-progress --format json --output trivy-report.json

@@ -28,6 +28,7 @@ env:
   IMAGE_NAME: testing
   IMAGE_TAG: '00'
   IMAGE_PATH: kubernetes/manifests/automation/gha-runner-scale-set/configurations
+  DB-REPOSITORY: ghcr.io/aquasecurity/trivy-db
 permissions: {}
 jobs:
   build:
@@ -43,8 +44,9 @@ jobs:
       - name: Checkout Code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - name: Install Trivy Tool
-        run: curl -sfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh
-          | sudo sh -s -- -b /usr/local/bin v0.77.0
+        run: |
+          curl -sfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh
+          sudo sh -s -- -b /usr/local/bin v0.77.0
       - name: Run Trivy CLI Scanner
         run: |-
-          trivy fs --exit-code 1 --severity HIGH,CRITICAL --ignore-unfixed --no-progress --format json --output trivy-report.json ${{ github.workspace }}
+          trivy fs --exit-code 1 --severity HIGH,CRITICAL --ignore-unfixed --no-progress --format json --output trivy-report.json ${{ github.workspace }} --db-repository ${{ env.DB-REPOSITORY }}
