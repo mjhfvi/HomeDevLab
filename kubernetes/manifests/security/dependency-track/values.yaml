@@ -9,11 +9,11 @@ image:
 
 database:
   # -- JDBC URL for the PostgreSQL database. Supports templating.
-  jdbcUrl: "jdbc:postgresql://postgresql:5432/dtrack?reWriteBatchedInserts=true"
+  jdbcUrl: "jdbc:postgresql://postgresql.security.svc.cluster.local:5432/dtrack?reWriteBatchedInserts=true"
   # -- Plain username. Ignored when `existingSecret.name` is set. Not recommended for production.
-  username: ""
+  username: "postgres"
   # -- Plain password. Ignored when `existingSecret.name` is set. Not recommended for production.
-  password: ""
+  password: "fIR6OQvsBW_:h=*v"
   # -- Reference to an existing Secret. Credentials are mounted as files under `/etc/dt/secrets/db/`.
   existingSecret:
     # -- Name of the existing secret.
@@ -157,7 +157,7 @@ secretManagement:
       value: ""
       existingSecret:
         # -- Name of the existing secret.
-        name: ""
+        name: "dependency-track-kek"
         # -- Key of the KEK in the existing secret.
         # Defaults to `kek` in config mode and `kek-keyset.json` in keyset mode.
         # Override only if your Secret backend uses a different key name.
@@ -434,7 +434,7 @@ frontend:
   # Set to the external API base URL when the UI is served from a different host.
   # The UI is a static SPA whose browser calls the api-server directly, so this address
   # must be reachable from the browser, not just from within the cluster.
-  apiBaseUrl: ""
+  apiBaseUrl: "http://localhost:8081" # "http://dependency-track-api-server.security.svc.cluster.local"
   deployment:
     strategy:
       type: RollingUpdate

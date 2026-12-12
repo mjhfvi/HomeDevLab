@@ -1,6 +1,10 @@
 ---
 fileignoreconfig:
 
-- filename: .github/workflows/workflow_security_owasp_noir.yaml
-  checksum: aed21bca66359450f6bc6d6e25b5423cf241d2aa998a33dd40d9b5c5a8079b30
+- filename: kubernetes/manifests/security/dependency-track/configurations/database-kek-secret.yaml
+  checksum: 942c768d055ffd93619a137ef854c58e62d6a4dc2e6563fdfc8494c0bcab181b
+- filename: kubernetes/manifests/tools/pgadmin4/configurations/credentials.yaml
+  checksum: 58e704b4b4a7a12c8596c93779a42db936a3d759ebbf81ce34d3a7a469b7c4aa
+- filename: kubernetes/manifests/security/dependency-track/values.yaml
+  checksum: 85714b6ce7ff7b0eb10b8eeeabf157fe71fb08da357bb5917ec6c8f6988e4430
 version: "1.0"
