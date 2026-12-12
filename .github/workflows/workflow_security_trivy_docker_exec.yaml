@@ -30,7 +30,7 @@ env:
 permissions: {}
 jobs:
   build:
-    name: security-code-docker-exec
+    name: security-code-trivy-docker-exec
     runs-on: ubuntu-latest
     permissions:
       contents: read
