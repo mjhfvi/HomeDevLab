@@ -26,7 +26,7 @@ permissions: {}
 jobs:
   build:
     name: security-code-owasp-noir
-    runs-on: self-hosted
+    runs-on: ubuntu-latest  # self-hosted
     permissions:
       contents: read
       packages: read
@@ -41,6 +41,7 @@ jobs:
         uses: owasp-noir/noir@1737d548080d95ef2420978c42c2c0672b149495
         with:
           base_path: .
+          url: http://localhost:8080
           output_file: noir-results.json
       - name: Display results
         run: jq . noir-results.json

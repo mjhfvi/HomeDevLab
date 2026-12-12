@@ -21,3 +21,7 @@ cat /nexus-data/admin.password
 ## Setup Repositories
 
 setup Docker repository
+
+## Setup caches container images pulled from an upstream registry
+
+[Source:](https://help.sonatype.com/en/proxy-repository-for-docker.html)
