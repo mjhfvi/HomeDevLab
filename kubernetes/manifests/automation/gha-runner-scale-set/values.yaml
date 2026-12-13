@@ -2,7 +2,10 @@
 ## ex: https://github.com/myorg/myrepo or https://github.com/myorg or https://github.com/enterprises/myenterprise
 githubConfigUrl: "https://github.com/mjhfvi/HomeDevLab"
 
-scaleSetLabels: []
+scaleSetLabels:
+  - "gha-runner-scale-set"
+  - "linux"
+  - "self-hosted"
 
 ## githubConfigSecret is the k8s secret information to use when authenticating via the GitHub API.
 ## You can choose to supply:
@@ -64,10 +67,10 @@ githubConfigSecret:
 ## calculated as a sum of minRunners and the number of jobs assigned to the scale set.
 # minRunners: 0
 
-# runnerGroup: "default"
+runnerGroup: "default"
 
 ## name of the runner scale set to create.  Defaults to the helm release name
-# runnerScaleSetName: ""
+runnerScaleSetName: "gha-runner-scale-set-01"
 
 ## A self-signed CA certificate for communication with the GitHub server can be
 ## provided using a config map key selector. If `runnerMountPath` is set, for

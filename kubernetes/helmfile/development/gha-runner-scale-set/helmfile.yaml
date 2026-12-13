@@ -19,14 +19,23 @@ commonLabels:
   app.helmfile.io/build-by: helmfile
   app.helmfile.io/chart: '{{ .Release.Name }}'
   app.helmfile.io/version: '{{ .Release.ChartVersion }}'
-repositories:
-  - name: gha-runner-scale-set
-    url: oci://ghcr.io/actions/actions-runner-controller-charts/gha-runner-scale-set-controller
-    oci: true
+# repositories:
+#   - name: gha-runner-scale-set-controller
+#     url: oci://ghcr.io/actions/actions-runner-controller-charts/gha-runner-scale-set-controller
+#     oci: true
+#   - name: gha-runner-scale-set
+#     url: oci://ghcr.io/actions/actions-runner-controller-charts/gha-runner-scale-set
+#     oci: true
 releases:
-  - name: gha-runner-scale-set
+  - name: gha-runner-scale-set-controller
     namespace: automation
-    # chart: "{{ .Release.Name }}/{{ .Release.Name }}"
+    chart: oci://ghcr.io/actions/actions-runner-controller-charts/gha-runner-scale-set-controller
     version: 0.15.1
-    # values:
-    #   - ../../../manifests/{{ .Release.Namespace }}/{{ .Release.Name }}/values.yaml
+  # - name: gha-runner-scale-set
+  #   namespace: automation
+  #   chart: oci://ghcr.io/actions/actions-runner-controller-charts/gha-runner-scale-set
+  #   version: 0.15.1
+  #   values:
+  #     - ../../../manifests/{{ .Release.Namespace }}/{{ .Release.Name }}/values.yaml
+# install manually, first install 'gha-runner-scale-set-controller' and then install 'gha-runner-scale-set'
+# TBD: try 'needs' to install 'gha-runner-scale-set-controller' first and then install 'gha-runner-scale-set'
