@@ -1,0 +1,79 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: grype-db-server
+  namespace: security
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: grype-db-server
+  template:
+    metadata:
+      labels:
+        app: grype-db-server
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 101  # default nginx-unprivileged UID
+        fsGroup: 10001
+      containers:
+        - name: nginx
+          image: nginxinc/nginx-unprivileged:1.27-alpine
+          ports:
+            - containerPort: 8080
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: db-storage
+              mountPath: /usr/share/nginx/html
+              readOnly: true
+            - name: nginx-cache
+              mountPath: /var/cache/nginx
+            - name: nginx-run
+              mountPath: /var/run
+      volumes:
+        - name: db-storage
+          persistentVolumeClaim:
+            claimName: grype-db-data
+        - name: nginx-cache
+          emptyDir: {}
+        - name: nginx-run
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: grype-db-server
+  namespace: security
+spec:
+  selector:
+    app: grype-db-server
+  ports:
+    - port: 80
+      targetPort: 8080
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: grype-db-server-policy
+  namespace: security
+spec:
+  podSelector:
+    matchLabels:
+      app: grype-db-server
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - namespaceSelector: {}
+          podSelector:
+            matchLabels:
+              grype-client: 'true'
+      ports:
+        - protocol: TCP
+          port: 8080
+  egress: []  # Block all outbound traffic from the web server

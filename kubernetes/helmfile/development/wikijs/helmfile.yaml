@@ -20,13 +20,12 @@ commonLabels:
   app.helmfile.io/chart: '{{ .Release.Name }}'
   app.helmfile.io/version: '{{ .Release.ChartVersion }}'
 repositories:
-  - name: wikij
-    url: oci://ghcr.io/quenchworks/charts/wikij
+  - name: wiki
+    url: oci://ghcr.io/quenchworks/charts/wikijs
     oci: true
 releases:
-  - name: wikij
+  - name: wiki
     namespace: docs-as-code
-    chart: '{{ .Release.Name }}/{{ .Release.Name }}'
-    version: 1.0.0
-    values:
-      - ../../../manifests/{{ .Release.Namespace }}/{{ .Release.Name }}/values.yaml
+    chart: oci://ghcr.io/quenchworks/charts/wikijs
+    version: 1.1.2026121403
+    values: ['../../../manifests/{{ .Release.Namespace }}/wikijs/values.yaml']

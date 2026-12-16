@@ -1,0 +1,11 @@
+[kubemonkey]
+dry_run = true                           # Terminations are only logged
+run_days = ["mon", "tue", "wed", "thu", "fri"] # Build a schedule on weekdays only
+run_hour = 8                             # Build the day's schedule at 8am. Nothing dies yet
+start_hour = 10                          # Don't schedule any pod deaths before 10am
+end_hour = 16                            # Don't schedule any pod deaths after 4pm
+blacklisted_namespaces = ["kube-system"] # Critical apps live here. Patterns like "*-prod" work too
+whitelisted_namespaces = [""]            # Every namespace. Narrow it with names or patterns like "team-*"
+time_zone = "America/New_York"           # Set tzdata timezone example. Note the field is time_zone not timezone
+
+# https://github.com/asobti/kube-monkey/tree/master/examples

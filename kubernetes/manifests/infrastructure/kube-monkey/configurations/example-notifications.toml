@@ -1,0 +1,7 @@
+[notifications]
+  enabled = true
+  reportSchedule = true
+  [notifications.attacks]
+    endpoint = "http://url1"
+    message = "message1"
+    headers = ["header1Key:header1Value","header2Key:header2/Value"]

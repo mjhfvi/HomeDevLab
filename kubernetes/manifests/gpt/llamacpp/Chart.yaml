@@ -1,0 +1,24 @@
+apiVersion: v2
+name: llamacpp
+description: A Helm chart for llama.cpp server (llama-server) deployment
+type: application
+version: 1.1.2
+appVersion: "v1.1.1"
+
+annotations:
+  artifacthub.io/category: ai-machine-learning
+
+icon: https://raw.githubusercontent.com/ggml-org/llama-brand/refs/heads/master/logo/png/icon/icon-dark-bg.png
+home: https://github.com/ggml-org/llama.cpp
+sources:
+  - https://github.com/sebtiz13/helm-charts/tree/main/charts/llamacpp
+  - https://github.com/ggml-org/llama.cpp
+keywords:
+  - llamacpp
+  - llama
+  - llm
+  - ai
+  - inference
+maintainers:
+  - name: sebtiz13
+    url: https://github.com/sebtiz13

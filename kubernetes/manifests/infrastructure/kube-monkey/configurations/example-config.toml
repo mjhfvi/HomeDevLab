@@ -1,0 +1,21 @@
+[kubemonkey]
+dry_run = true
+run_days = [ "mon", "tue", "wed", "thu", "fri", ]
+run_hour = 8
+start_hour = 10
+end_hour = 16
+blacklisted_namespaces = [ "kube-system", "local-path-storage", ]
+whitelisted_namespaces = [ "docs-as-code", ]
+time_zone = "Asia/Jerusalem"
+[debug]
+enabled = false
+schedule_delay = 30
+force_should_kill = false
+schedule_immediate_kill = false
+[notifications]
+enabled = false
+[notifications.attacks]
+
+[metrics]
+enabled = false
+address = ":8080"

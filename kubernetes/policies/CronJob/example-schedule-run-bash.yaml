@@ -1,0 +1,75 @@
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: grype-db-mirror
+  namespace: security
+spec:
+  schedule: 0 */6 * * *
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            runAsGroup: 10001
+            fsGroup: 10001
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: sync
+              image: alpine:3.21
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: [ALL]
+              command:
+                - /bin/sh
+                - -ec
+                - |
+                  apk add --no-cache curl jq coreutils
+                  BASE_URL="https://anchore.io"
+                  TARGET_DIR="/data/v6"
+                  TMP_DIR="/tmp/grype-sync"
+                  mkdir -p "$TARGET_DIR" "$TMP_DIR"
+
+                  # 1. Fetch latest.json
+                  curl -fsSL "$BASE_URL/latest.json" -o "$TMP_DIR/latest.json"
+
+                  # 2. Extract relative archive path and expected sha256 checksum
+                  ARCHIVE_PATH=$(jq -r '.url' "$TMP_DIR/latest.json")
+                  EXPECTED_HASH=$(jq -r '.checksum' "$TMP_DIR/latest.json" | sed 's/^sha256://')
+                  ARCHIVE_NAME=$(basename "$ARCHIVE_PATH")
+
+                  # Skip download if already up to date
+                  if [ -f "$TARGET_DIR/$ARCHIVE_NAME" ]; then
+                    echo "Database $ARCHIVE_NAME is already current."
+                    exit 0
+                  fi
+
+                  # 3. Download archive and verify integrity
+                  curl -fsSL "$BASE_URL/$ARCHIVE_PATH" -o "$TMP_DIR/$ARCHIVE_NAME"
+                  echo "$EXPECTED_HASH  $TMP_DIR/$ARCHIVE_NAME" | sha256sum -c -
+
+                  # 4. Atomic move into served directory & cleanup old archives
+                  mv "$TMP_DIR/$ARCHIVE_NAME" "$TARGET_DIR/$ARCHIVE_NAME"
+                  mv "$TMP_DIR/latest.json" "$TARGET_DIR/latest.json"
+                  find "$TARGET_DIR" -name "*.tar.zst" ! -name "$ARCHIVE_NAME" -delete
+                  echo "Successfully updated to $ARCHIVE_NAME"
+              volumeMounts:
+                - name: db-storage
+                  mountPath: /data
+                - name: tmp-dir
+                  mountPath: /tmp
+          volumes:
+            - name: db-storage
+              persistentVolumeClaim:
+                claimName: grype-db-data
+            - name: tmp-dir
+              emptyDir: {}

@@ -1,7 +1,6 @@
 [files]
-extend-exclude = [
+extend-exclude = ["manifests/**"]
 
-]
 
 [default]
 extend-ignore-re = [
