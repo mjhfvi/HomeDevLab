@@ -1,0 +1,45 @@
+
+# syntax=docker/dockerfile:1
+
+# -----------------------------
+# Stage 1: Build dependencies
+# -----------------------------
+FROM cgr.dev/chainguard/python:latest-dev AS builder
+
+WORKDIR /app
+
+ENV PYTHONDONTWRITEBYTECODE=1
+ENV PYTHONUNBUFFERED=1
+
+# Create isolated dependency environment
+RUN python -m venv /app/venv
+
+COPY requirements.txt .
+
+# Install application dependencies
+RUN pip --python /app/venv/bin/python install \
+    --no-cache-dir \
+    -r requirements.txt
+
+
+# -----------------------------
+# Stage 2: Production runtime
+# -----------------------------
+FROM cgr.dev/chainguard/python:latest AS runtime
+
+WORKDIR /app
+
+ENV PYTHONDONTWRITEBYTECODE=1
+ENV PYTHONUNBUFFERED=1
+ENV PATH="/app/venv/bin:$PATH"
+
+# Copy only runtime dependencies and application
+COPY --from=builder --chown=nonroot:nonroot /app/venv /app/venv
+COPY --chown=nonroot:nonroot app.py /app/app.py
+
+# Explicitly enforce non-root execution
+USER nonroot
+
+EXPOSE 8080
+
+ENTRYPOINT ["python", "/app/app.py"]
