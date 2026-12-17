@@ -2,16 +2,16 @@
 
 fileignoreconfig:
 
-- filename: kubernetes/manifests/observability/robusta/values.yaml
-  checksum: 7fb3a46bfbd26b477016205c0b5b8b112528d8ad7b75a673e10816aeb7849377
-- filename: kubernetes/manifests/observability/robusta/values.example.yaml
-  checksum: 78a6bb2b4bbbad412713763baa151e84a912f3fdab82886f4a5e3b3b6a690661
-- filename: kubernetes/manifests/observability/grafana/configurations/database_credentials.yaml
-  checksum: 9de08e76365850c33c737c93f562fd27ab13367e9282a33730ba7f2bf09fd29a
-- filename: kubernetes/manifests/observability/grafana/configurations/credentials.yaml
-  checksum: e45e9b0225bc524d95a9a9960c53cd97d5d60ba186fa02f349019e763057f70c
-- filename: kubernetes/manifests/observability/robusta/configurations/example_slack.yaml
-  checksum: 51fa6a3361fa03c5226af0e5a20aed53d9bf9b61d49bea3efb696cfdad8e57a2
-- filename: kubernetes/manifests/observability/grafana/values.yaml
-  checksum: 1761ff4114ce9ffe4ab7959d01049e3c37bd1e297f9289345b3b12aae4791253
+- filename: kubernetes/manifests/automation/argo-rollouts/Chart.yaml
+  checksum: 3b55eb5e76c6af01e31fa3c814be0c4460bdd9b1868f144842832c82f82f8123
+- filename: kubernetes/manifests/automation/argo-events/Chart.yaml
+  checksum: 5f3e96a24673d8eb4947074db3d670470141c52cfb142d88b1f527cc91e6aa4e
+- filename: kubernetes/manifests/automation/argo-events/values.yaml
+  checksum: e99989fd45aeba5809cfada040c930f31b33bbacb4f4e4e1bf68815c84c8e944
+- filename: kubernetes/manifests/automation/argo-rollouts/values.example.yaml
+  checksum: db53280605cc2b8f76949956b5751ccdaac9ad65bfd5472360dde7d1b0830216
+- filename: kubernetes/manifests/automation/argo-rollouts/values.yaml
+  checksum: ab0a02b91b87c1afdeb3abec94fb364ab72abf2fdb8c911166466fdd23ba26df
+- filename: kubernetes/manifests/automation/argo-events/values.example.yaml
+  checksum: 9d274d319d495bcfdba87b8bc42d507e4798411a1cba8995eeb5fea0bc9d5665
 version: "1.0"

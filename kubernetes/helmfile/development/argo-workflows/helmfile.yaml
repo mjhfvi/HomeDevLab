@@ -24,9 +24,9 @@ repositories:
     url: https://argoproj.github.io/argo-helm
     oci: false
 releases:
-  - name: argo
+  - name: argo-workflows
     namespace: automation
-    chart: '{{ .Release.Name }}/{{ .Release.Name }}-workflows'
+    chart: argo/{{ .Release.Name }}
     version: 2.0.18
     values:
-      - ../../../manifests/{{ .Release.Namespace }}/{{ .Release.Name }}-workflows/values.yaml
+      - ../../../manifests/{{ .Release.Namespace }}/{{ .Release.Name }}/values.yaml

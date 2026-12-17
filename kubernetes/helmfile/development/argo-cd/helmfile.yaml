@@ -29,5 +29,4 @@ releases:
     chart: argo/{{ .Release.Name }}
     version: 10.17.0
     values:
-      - ../../../manifests/{{ .Release.Namespace }}/{{ .Release.Name }}/{{ .Release.Name
-        }}/values.yaml
+      - ../../../manifests/{{ .Release.Namespace }}/{{ .Release.Name }}/values.yaml
