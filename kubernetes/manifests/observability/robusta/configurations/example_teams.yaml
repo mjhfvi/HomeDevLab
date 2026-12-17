@@ -1,0 +1,4 @@
+sinksConfig:
+    - ms_teams_sink: # sink type
+          name: my_teams_sink # name that uniquely identifies this sink in Robusta
+          webhook_url: <placeholder> # the webhook URL for MSTeams - each sink has different parameters like this

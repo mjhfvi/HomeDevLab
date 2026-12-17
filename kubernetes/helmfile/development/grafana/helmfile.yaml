@@ -30,9 +30,10 @@ releases:
     version: 14.7.0
     values:
       - ../../../manifests/{{ .Release.Namespace }}/{{ .Release.Name }}/configurations/credentials.yaml
+      - ../../../manifests/{{ .Release.Namespace }}/{{ .Release.Name }}/configurations/database_credentials.yaml
       - ../../../manifests/{{ .Release.Namespace }}/{{ .Release.Name }}/configurations/datasources.yaml
       - ../../../manifests/{{ .Release.Namespace }}/{{ .Release.Name }}/configurations/environment_variables.yaml
       - ../../../manifests/{{ .Release.Namespace }}/{{ .Release.Name }}/configurations/plugins.yaml
       - ../../../manifests/{{ .Release.Namespace }}/{{ .Release.Name }}/configurations/provider.yaml
-      - ../../../manifests/{{ .Release.Namespace }}/{{ .Release.Name }}/configurations/secrets.yaml
+      - ../../../manifests/{{ .Release.Namespace }}/{{ .Release.Name }}/configurations/smtp_credentials.yaml
       - ../../../manifests/{{ .Release.Namespace }}/{{ .Release.Name }}/values.yaml

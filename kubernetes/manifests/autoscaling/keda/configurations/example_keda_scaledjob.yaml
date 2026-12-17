@@ -1,0 +1,29 @@
+---
+apiVersion: keda.sh/v1alpha1
+kind: ScaledJob
+metadata:
+  name: prom-worker-job
+  namespace: default
+spec:
+  pollingInterval: 30
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  maxReplicaCount: 10
+  rolloutStrategy: gradual
+  jobTargetRef:
+    template:
+      spec:
+        restartPolicy: Never
+        containers:
+          - name: worker
+            image: example/batch-worker:latest
+  triggers:
+    - type: prometheus
+      metadata:
+        serverAddress: http://prometheus-server.observability.svc.cluster.local:9090
+        query: sum(increase(http_requests_total{namespace="podinfo", container="podinfo", status="200"}[1m]))
+        threshold: "50"
+        activationThreshold: "1"
+        ignoreNullValues: "true"
+      authenticationRef:
+        name: prom-auth

@@ -716,6 +716,7 @@ envRenderSecret: {}
 
 envFromSecrets:
   - name: grafana-secrets
+  - name: grafana-database-credentials
 
 ## The names of configmaps in the same kubernetes namespace which contain values to be added to the environment
 ## Each entry should contain a name key, and can optionally specify whether the configmap must be defined with an optional key.
@@ -1038,6 +1039,14 @@ dashboardsConfigMaps: {}
 ##
 # @schema skipProperties:true;additionalProperties:true
 grafana.ini:
+  database:
+    type: postgres
+    host: 192.168.200.100:5432
+    name: grafana
+    user: admin
+    # Leave password blank here; Grafana automatically reads GF_DATABASE_PASSWORD
+    # Alternatively, use file expansion if mounting secrets: $__file{/etc/secrets/db-pass}
+    ssl_mode: disable # Use 'disable' for unencrypted internal cluster traffic, or 'verify-full' with ca_cert_path
   paths:
     data: /var/lib/grafana/
     logs: /var/log/grafana

@@ -1,0 +1,68 @@
+---
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: api-prometheus-scaler
+  namespace: default
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: api-server
+  pollingInterval: 30
+  cooldownPeriod: 300
+  minReplicaCount: 1
+  maxReplicaCount: 20
+  triggers:
+    - type: prometheus
+      metricType: AverageValue
+      metadata:
+        serverAddress: http://prometheus-server.observability.svc.cluster.local:9090
+        query: sum(increase(http_requests_total{namespace="podinfo", container="podinfo", status="200"}[1m]))
+        threshold: "100"
+        activationThreshold: "5"
+      authenticationRef:
+        name: prometheus-auth
+---
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: api-prometheus-scaler
+  namespace: default
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: api
+  pollingInterval: 15 # How often KEDA checks triggers (default: 30s)
+  cooldownPeriod: 300 # Wait before scaling 1 -> 0 (default: 300s)
+  minReplicaCount: 1
+  maxReplicaCount: 20
+  advanced:
+    horizontalPodAutoscalerConfig:
+      behavior:
+        scaleUp:
+          stabilizationWindowSeconds: 0
+          selectPolicy: Max
+          policies:
+            - type: Pods
+              value: 4
+              periodSeconds: 15
+            - type: Percent
+              value: 100
+              periodSeconds: 15
+        scaleDown:
+          stabilizationWindowSeconds: 300
+          selectPolicy: Min
+          policies:
+            - type: Pods
+              value: 1
+              periodSeconds: 60
+  triggers:
+    - type: prometheus
+      metricType: AverageValue
+      metadata:
+        serverAddress: http://prometheus-server.observability.svc.cluster.local:9090
+        query: sum(increase(http_requests_total{namespace="podinfo", container="podinfo", status="200"}[1m]))
+        threshold: "50"
+        activationThreshold: "5"
