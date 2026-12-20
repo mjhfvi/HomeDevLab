@@ -19,13 +19,23 @@ data:
       - orgId: 1
         name: email-alerts
         receivers:
-          - uid: 1
+          - uid: ag7hfaibcomioc
             type: email
             settings:
-              addresses: mjhfvi@gmail.com # $EMAIL
+              addresses: mjhfvi@gmail.com # email address
               message: Grafana Alert Message
               subject: |
                 {{ template "default.title" . }}
+
+      - orgId: 1
+        name: webhook
+        receivers:
+          - uid: ag7hcelmo82rkc
+            type: webhook-alerts
+            settings:
+              httpMethod: POST
+              url: http://grafana-webhook-eventsource-svc.automation.svc.cluster.local:12000/grafana
+            disableResolveMessage: false
 
   policies.yaml: |-
     ---
@@ -38,6 +48,18 @@ data:
         group_wait: 30s
         group_interval: 5m
         repeat_interval: 4h
+    # ---
+    # apiVersion: 1
+    # contactPoints:
+    #     - orgId: 1
+    #       name: argo-webhook
+    #       receivers:
+    #         - uid: dg7hk5lxklq80b
+    #           type: webhook
+    #           settings:
+    #             message: '{{ template "webhook.default.payload" . }}'
+    #             url: http://grafana-webhook-eventsource-svc.automation.svc.cluster.local:12000/grafana
+    #           disableResolveMessage: false
 
   rules.yaml: |-
     ---
@@ -57,7 +79,7 @@ data:
                 relativeTimeRange:
                   from: 600
                   to: 0
-                datasourceUid: prometheus # Must match your datasource UID
+                datasourceUid: PBFA97CFB590B2093 # Must match your datasource UID
                 model:
                   expr: 100 - (avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100)
                   refId: A
@@ -93,7 +115,7 @@ data:
                 relativeTimeRange:
                   from: 300
                   to: 0
-                datasourceUid: prometheus-uid
+                datasourceUid: PBFA97CFB590B2093
                 model:
                   expr: (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) * 100
                   instant: true
@@ -131,7 +153,7 @@ data:
                 relativeTimeRange:
                   from: 300
                   to: 0
-                datasourceUid: prometheus
+                datasourceUid: PBFA97CFB590B2093
                 model:
                   expr: >-
                     (

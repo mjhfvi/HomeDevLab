@@ -10,7 +10,6 @@ metadata:
     dashboard_folder: databases
 data:
   "dashboard-redis-overview.json": |-
-    ---
     {
       "annotations": {
         "list": [

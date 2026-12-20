@@ -1,0 +1,37 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Sensor
+metadata:
+  name: alert-email-sensor
+  namespace: automation
+spec:
+  template:
+    serviceAccountName: operate-workflow-sa
+  dependencies:
+    - name: alert-dep
+      eventSourceName: grafana-webhook
+      eventName: alert
+  triggers:
+    - template:
+        name: send-email
+        email:
+          host: smtp.example.com
+          port: 587
+          from: alerts@example.com
+          to:
+            - oncall@example.com
+          subject: "Alert triggered"
+          body: "Event received from Argo Events."
+          smtpPassword:
+            name: smtp-credentials
+            key: password
+          username:
+            value: alerts@example.com
+      parameters:
+        - src:
+            dependencyName: alert-dep
+            dataKey: body.title
+          dest: email.subject
+        - src:
+            dependencyName: alert-dep
+            dataKey: body.message
+          dest: email.body

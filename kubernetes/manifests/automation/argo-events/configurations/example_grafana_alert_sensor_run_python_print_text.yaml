@@ -1,0 +1,54 @@
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Sensor
+metadata:
+  name: grafana-alert-sensor
+  namespace: automation
+spec:
+  template:
+    serviceAccountName: operate-workflow-sa # Ensure RBAC permissions exist for your target resource
+  dependencies:
+    - name: grafana-dep
+      eventSourceName: grafana-webhook
+      eventName: grafana-alert
+      filters:
+        data:
+          # Only trigger when the alert group status is 'firing'
+          - path: body.status
+            type: string
+            value:
+              - firing
+  triggers:
+    - template:
+        name: run-remediation-job
+        k8s:
+          operation: create
+          source:
+            resource:
+              apiVersion: batch/v1
+              kind: Job
+              metadata:
+                generateName: grafana-remediation-
+                namespace: automation
+              spec:
+                template:
+                  spec:
+                    containers:
+                      - name: handler
+                        image: python:3.11-slim
+                        command:
+                          [
+                            "python",
+                            "-c",
+                            "import os; print('Triggered by:', os.environ.get('ALERT_NAME'))",
+                          ]
+                        env:
+                          - name: ALERT_NAME
+                            value: "placeholder"
+                    restartPolicy: Never
+          parameters:
+            # Extract the first alert's name from Grafana's JSON payload
+            - src:
+                dependencyName: grafana-dep
+                dataKey: body.alerts.0.labels.alertname
+              dest: spec.template.spec.containers.0.env.0.value

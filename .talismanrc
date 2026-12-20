@@ -2,16 +2,24 @@
 
 fileignoreconfig:
 
-- filename: kubernetes/manifests/automation/argo-rollouts/Chart.yaml
-  checksum: 3b55eb5e76c6af01e31fa3c814be0c4460bdd9b1868f144842832c82f82f8123
-- filename: kubernetes/manifests/automation/argo-events/Chart.yaml
-  checksum: 5f3e96a24673d8eb4947074db3d670470141c52cfb142d88b1f527cc91e6aa4e
-- filename: kubernetes/manifests/automation/argo-events/values.yaml
-  checksum: e99989fd45aeba5809cfada040c930f31b33bbacb4f4e4e1bf68815c84c8e944
-- filename: kubernetes/manifests/automation/argo-rollouts/values.example.yaml
-  checksum: db53280605cc2b8f76949956b5751ccdaac9ad65bfd5472360dde7d1b0830216
-- filename: kubernetes/manifests/automation/argo-rollouts/values.yaml
-  checksum: ab0a02b91b87c1afdeb3abec94fb364ab72abf2fdb8c911166466fdd23ba26df
-- filename: kubernetes/manifests/automation/argo-events/values.example.yaml
-  checksum: 9d274d319d495bcfdba87b8bc42d507e4798411a1cba8995eeb5fea0bc9d5665
+- filename: .github/workflows/workflow_security_hashicorp_boundary_action.yaml
+  checksum: 7e5c5eabb8cd1215d1aa54c753555dfef673045d0026158737ecf0408f03522a
+- filename: .github/workflows/workflow_security_hashicorp_vault_action.yaml
+  checksum: 27e188f350d1b8373944777b63838febe32e03613b4639cdfc5a44b3f2ee9ed6
+- filename: kubernetes/manifests/automation/argocd-notifications/configurations/example_alert_email_sensor.yaml
+  checksum: ad364a35f49f04ca9e8bdd33960d180573b9222de9bd3091541a743d77bcd9ee
+- filename: kubernetes/manifests/automation/argo-events/configurations/example_grafana_alert_sensor_run_busybox_print_text.yaml
+  checksum: 8c4d2105fe96f15f7d2407c8020798e42b8a0a1f8dc76accbceafb64d1d718f4
+- filename: kubernetes/manifests/automation/argo-events/configurations/example_grafana_alert_sensor_run_python_print_text.yaml
+  checksum: 503b06d64543287ea1338460190bb9ef29ce2795b124162d7e548fd441483eab
+- filename: kubernetes/manifests/automation/argocd-notifications/configurations/example_smtp_credentials.yaml
+  checksum: 739cd902f6bd312b25b0fdd244b36e4b68574c27e690d1ef99ede170f320b125
+- filename: kubernetes/manifests/observability/opensearch-dashboards/values.example.yaml
+  checksum: 3e616f8b801924c7800b2fbd40c1bfd07c058f43ac87207b23fcc17448879077
+- filename: kubernetes/manifests/observability/opensearch-dashboards/values.yaml
+  checksum: 51b0ac3fa6f3ef6b97446ea3b691d844c06736338bd5ace62333f36fd5020947
+- filename: kubernetes/manifests/observability/opensearch/values.example.yaml
+  checksum: fe18f6a568f4e6f949c6f1b6e6311a9ea1677031dc27d34d582989b58b3576b2
+- filename: kubernetes/manifests/observability/opensearch/values.yaml
+  checksum: 814b3e3856e0442da107ae39d8c91458a1f3e0db3aa44c288e6f027f7eec3597
 version: "1.0"

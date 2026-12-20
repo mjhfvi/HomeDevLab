@@ -147,6 +147,8 @@ gh ssh-key delete 'KEY_ID'
 
 ssh-keygen -t ed25519 -C "<user@gmail.com>"
 
-## ollama
+## Fail2ban
 
-ssh-keygen -t ed25519 -C "<user@gmail.com>"
+Daemon to ban hosts that cause multiple authentication errors
+
+[fail2ban](https://github.com/fail2ban/fail2ban)

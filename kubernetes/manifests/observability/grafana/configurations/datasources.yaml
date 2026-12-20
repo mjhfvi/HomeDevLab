@@ -15,7 +15,7 @@ data:
       - name: Prometheus
         type: prometheus
         access: proxy
-        url: http://prometheus-server.observability.svc.cluster.local:9090
+        url: http://prometheus-server.observability.svc.cluster.local:80
         editable: true
         jsonData:
           httpMethod: POST
