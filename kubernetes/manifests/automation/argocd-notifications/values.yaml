@@ -59,7 +59,7 @@ secret:
 
     # email-username:
     # email-password:
-      # For more information: https://argocd-notifications.readthedocs.io/en/stable/services/email/
+    # For more information: https://argocd-notifications.readthedocs.io/en/stable/services/email/
 
 # -- Set the logging level. (One of: `debug`, `info`, `warn`, `error`)
 logLevel: info
@@ -139,7 +139,8 @@ cm:
 
 # -- Contains centrally managed global application subscriptions
 ## For more information: https://argocd-notifications.readthedocs.io/en/stable/subscriptions/
-subscriptions: {}
+# subscriptions: {}
+subscriptions:
   # # subscription for on-sync-status-unknown trigger notifications
   # - recipients:
   #   - slack:test2
@@ -147,15 +148,16 @@ subscriptions: {}
   #   triggers:
   #   - on-sync-status-unknown
   # # subscription restricted to applications with matching labels only
-  # - recipients:
-  #   - slack:test3
-  #   selector: test=true
-  #   triggers:
-  #   - on-sync-status-unknown
+  - recipients:
+      - slack:test3
+    selector: test=true
+    triggers:
+      - on-sync-status-unknown
 
 # -- The notification template is used to generate the notification content
 ## For more information: https://argocd-notifications.readthedocs.io/en/stable/templates/
-templates: {}
+# templates: {}
+templates:
   # template.app-deployed: |
   #   email:
   #     subject: New version of an application {{.app.metadata.name}} is up and running.
@@ -296,45 +298,45 @@ templates: {}
   #         {{end}}
   #         ]
   #       }]
-  # template.app-sync-status-unknown: |
-  #   email:
-  #     subject: Application {{.app.metadata.name}} sync status is 'Unknown'
-  #   message: |
-  #     {{if eq .serviceType "slack"}}:exclamation:{{end}} Application {{.app.metadata.name}} sync is 'Unknown'.
-  #     Application details: {{.context.argocdUrl}}/applications/{{.app.metadata.name}}.
-  #     {{if ne .serviceType "slack"}}
-  #     {{range $c := .app.status.conditions}}
-  #         * {{$c.message}}
-  #     {{end}}
-  #     {{end}}
-  #   slack:
-  #     attachments: |-
-  #       [{
-  #         "title": "{{ .app.metadata.name}}",
-  #         "title_link":"{{.context.argocdUrl}}/applications/{{.app.metadata.name}}",
-  #         "color": "#E96D76",
-  #         "fields": [
-  #         {
-  #           "title": "Sync Status",
-  #           "value": "{{.app.status.sync.status}}",
-  #           "short": true
-  #         },
-  #         {
-  #           "title": "Repository",
-  #           "value": "{{.app.spec.source.repoURL}}",
-  #           "short": true
-  #         }
-  #         {{range $index, $c := .app.status.conditions}}
-  #         {{if not $index}},{{end}}
-  #         {{if $index}},{{end}}
-  #         {
-  #           "title": "{{$c.type}}",
-  #           "value": "{{$c.message}}",
-  #           "short": true
-  #         }
-  #         {{end}}
-  #         ]
-  #       }]
+  template.app-sync-status-unknown: |
+    email:
+      subject: Application {{.app.metadata.name}} sync status is 'Unknown'
+    message: |
+      {{if eq .serviceType "slack"}}:exclamation:{{end}} Application {{.app.metadata.name}} sync is 'Unknown'.
+      Application details: {{.context.argocdUrl}}/applications/{{.app.metadata.name}}.
+      {{if ne .serviceType "slack"}}
+      {{range $c := .app.status.conditions}}
+          * {{$c.message}}
+      {{end}}
+      {{end}}
+    slack:
+      attachments: |-
+        [{
+          "title": "{{ .app.metadata.name}}",
+          "title_link":"{{.context.argocdUrl}}/applications/{{.app.metadata.name}}",
+          "color": "#E96D76",
+          "fields": [
+          {
+            "title": "Sync Status",
+            "value": "{{.app.status.sync.status}}",
+            "short": true
+          },
+          {
+            "title": "Repository",
+            "value": "{{.app.spec.source.repoURL}}",
+            "short": true
+          }
+          {{range $index, $c := .app.status.conditions}}
+          {{if not $index}},{{end}}
+          {{if $index}},{{end}}
+          {
+            "title": "{{$c.type}}",
+            "value": "{{$c.message}}",
+            "short": true
+          }
+          {{end}}
+          ]
+        }]
   # template.app-sync-succeeded: |
   #   email:
   #     subject: Application {{.app.metadata.name}} has been successfully synced.
@@ -349,7 +351,8 @@ tolerations: []
 
 # -- The trigger defines the condition when the notification should be sent
 ## For more information: https://argocd-notifications.readthedocs.io/en/stable/triggers/
-triggers: {}
+# triggers: {}
+triggers:
   # trigger.on-deployed: |
   #   - description: Application is synced and healthy. Triggered once per commit.
   #     oncePer: app.status.sync.revision
@@ -371,11 +374,11 @@ triggers: {}
   #     send:
   #     - app-sync-running
   #     when: app.status.operationState.phase in ['Running']
-  # trigger.on-sync-status-unknown: |
-  #   - description: Application status is 'Unknown'
-  #     send:
-  #     - app-sync-status-unknown
-  #     when: app.status.sync.status == 'Unknown'
+  trigger.on-sync-status-unknown: |
+    - description: Application status is 'Unknown'
+      send:
+      - app-sync-status-unknown
+      when: app.status.sync.status == 'Unknown'
   # trigger.on-sync-succeeded: |
   #   - description: Application syncing has succeeded
   #     send:

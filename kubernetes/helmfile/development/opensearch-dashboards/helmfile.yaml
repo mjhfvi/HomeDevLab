@@ -26,7 +26,7 @@ repositories:
 releases:
   - name: opensearch-dashboards
     namespace: observability
-    chart: '{{ .Release.Name }}/{{ .Release.Name }}'
+    chart: opensearch/{{ .Release.Name }}
     version: 3.10.0
     values:
       - ../../../manifests/{{ .Release.Namespace }}/{{ .Release.Name }}/values.yaml

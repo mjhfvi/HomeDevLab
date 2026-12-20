@@ -1,0 +1,10 @@
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: opensearch-environment-variables
+  namespace: observability
+data:
+  OPENSEARCH_JAVA_OPTS: "-Xms2g -Xmx2g"
+
+# kubectl --namespace=observability --filename=environment_variables.yaml apply
