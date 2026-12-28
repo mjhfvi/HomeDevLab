@@ -2,8 +2,14 @@
 
 fileignoreconfig:
 
-- filename: kubernetes/manifests/observability/opensearch/configurations/environment_variables.yaml
-  checksum: 1c0e10c0fc39f34806a3ec539f273f6c7efce6a31d560a1eb3ea0aa12cc20576
-- filename: kubernetes/manifests/observability/opensearch/configurations/credentials.yaml
-  checksum: bd234400fc401909271d918ded49f29b14da1349ade36b312ad8e8afc6eaea82
+- filename: kubernetes/manifests/network/headscale/values.yaml
+  checksum: 45fa0d43aa22ca5a05ced0938ba5ee77e1af57e6af17a2adc9544ab840dc004b
+- filename: kubernetes/manifests/network/headscale/values.example.yaml
+  checksum: 2ed6134c40ec3c4dcb948cc175c6cd0efb6ccc23d804ca0dff1376bb34b5a82d
+- filename: kubernetes/manifests/storage/csi-driver-nfs/values.yaml
+  checksum: 615c04da676421b4fe42668968fec3c1581b43e7cc8918d126afc1a62360d3ea
+- filename: .github/workflows/workflow_security_offsec_ai_security_scanner.yaml
+  checksum: 9857d12057c5fad887342596bac8786db46ea0e4b8de90515fddfbb0505269ac
+- filename: kubernetes/manifests/storage/csi-driver-nfs/values.example.yaml
+  checksum: 2be23b540999626a0c614b0f6a4b62c363f05380312016f37c20e5176d5bf736
 version: "1.0"

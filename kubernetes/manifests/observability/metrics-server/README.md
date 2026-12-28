@@ -35,3 +35,14 @@ add to hosts file 'x.x.x.x metrics-server.localhost.local'
 ```
 
 ## Troubleshooting
+
+working chart
+
+```bash
+        - '--cert-dir=/tmp'
+        - '--secure-port=4443'
+        - '--kubelet-preferred-address-types=InternalIP,ExternalIP,Hostname'
+        - '--kubelet-use-node-status-port'
+        - '--metric-resolution=60s'
+        - '--kubelet-insecure-tls'
+```

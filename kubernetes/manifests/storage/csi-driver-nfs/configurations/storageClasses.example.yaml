@@ -1,0 +1,6 @@
+storageClasses:
+  - name: nfs-storage
+    parameters:
+      server: 10.0.0.50
+      share: /srv/nfs
+    reclaimPolicy: Delete

@@ -65,6 +65,7 @@
     "sonarr",
     "sslmode",
     "stakater",
+    "storageclass",
     "tfstate",
     "tfvars",
     "timescaledb",
