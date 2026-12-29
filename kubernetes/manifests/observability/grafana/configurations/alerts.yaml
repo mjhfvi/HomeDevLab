@@ -28,10 +28,10 @@ data:
                 {{ template "default.title" . }}
 
       - orgId: 1
-        name: webhook
+        name: webhook-alerts
         receivers:
           - uid: ag7hcelmo82rkc
-            type: webhook-alerts
+            type: webhook
             settings:
               httpMethod: POST
               url: http://grafana-webhook-eventsource-svc.automation.svc.cluster.local:12000/grafana
