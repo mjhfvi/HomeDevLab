@@ -37,7 +37,7 @@ data:
       # Source: https://grafana.com/docs/grafana-cloud/observe-and-act/connect-externally-hosted/data-sources/postgres/configure/#basic-provisioning-example
       - name: PostgreSQL
         type: postgres
-        url: http://postgresql-primary-headless.database.svc.cluster.local:5432
+        url: http://postgresql.database.svc.cluster.local:5432
         user: db-readonly-user
         editable: true
         secureJsonData:

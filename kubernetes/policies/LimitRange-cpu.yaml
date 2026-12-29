@@ -1,0 +1,17 @@
+---
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: container-cpu-limits
+  namespace: <your-namespace>
+spec:
+  limits:
+    - type: Container
+      default:  # Default CPU limit if omitted in pod spec
+        cpu: 500m
+      defaultRequest:  # Default CPU request if omitted in pod spec
+        cpu: 200m
+      max:  # Maximum CPU limit a single container can request
+        cpu: '1'
+      min:  # Minimum CPU request a single container must have
+        cpu: 100m

@@ -1,0 +1,10 @@
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: namespace-cpu-quota
+  namespace: <your-namespace>
+spec:
+  hard:
+    requests.cpu: '2' # Total CPU requests allowed across all pods
+    limits.cpu: '4' # Total CPU limits allowed across all pods
