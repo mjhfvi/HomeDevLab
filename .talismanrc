@@ -2,10 +2,10 @@
 
 fileignoreconfig:
 
-- filename: kubernetes/manifests/observability/exporters/prometheus-jenkins-exporter/Chart.yaml
-  checksum: 7ab9f2d113602f719f2c3cad49dea8693a62b3f5ecd870d40f55ee751230cc0a
-- filename: kubernetes/manifests/observability/exporters/prometheus-jenkins-exporter/values.example.yaml
-  checksum: db54ca987dcb9abef4ceb4d72558c54a9df47b2b372144131aece0e2dbdc3c1b
-- filename: kubernetes/manifests/observability/exporters/prometheus-jenkins-exporter/values.yaml
-  checksum: ced9c8a4a260498260a895be3141b2d6a21cd83c102d0ad0a404a9aa0a94ae1f
+- filename: kubernetes/manifests/backup/k8up/configurations/postgresql.yaml
+  checksum: e00dd89aa991b2bc9aef0d73a96fc540ffdcd002613abf01e16e1ed84d330228
+- filename: kubernetes/manifests/backup/k8up/configurations/pvc-to-nfs-backup.yaml
+  checksum: 1ab4c6cc8fe7c7e0594caec7c30ec1b7ec04c0d86174d0a20d994524960e1bf9
+- filename: kubernetes/manifests/backup/k8up/configurations/k8up.yaml
+  checksum: fb56e978b87c89033843486b93c613d332c7c947c77f2e0e6466941c692df25f
 version: "1.0"

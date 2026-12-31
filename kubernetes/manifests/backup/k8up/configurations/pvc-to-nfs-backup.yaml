@@ -1,0 +1,21 @@
+apiVersion: k8up.io/v1
+kind: Backup # Or kind: Schedule
+metadata:
+  name: pvc-to-nfs-backup
+  namespace: default
+spec:
+  failedJobsHistoryLimit: 2
+  successfulJobsHistoryLimit: 2
+  backend:
+    repoPasswordSecretRef:
+      name: backup-repo-secret
+      key: password
+    local:
+      mountPath: /mnt/nfs-repo
+  volumes:
+    - name: nfs-repo
+      persistentVolumeClaim:
+        claimName: nfs-backup-target
+  volumeMounts:
+    - name: nfs-repo
+      mountPath: /mnt/nfs-repo
