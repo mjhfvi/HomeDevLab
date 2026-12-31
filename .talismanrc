@@ -1,10 +1,21 @@
 ---
+
 fileignoreconfig:
 
-- filename: kubernetes/manifests/observability/exporters/prometheus-systemd-exporter/values.example.yaml
-  checksum: f0647b22800fab1dc139d9734cc302e2e27ea8db85df4a86e025ee05056cad58
-- filename: kubernetes/manifests/observability/exporters/prometheus-systemd-exporter/values.yaml
-  checksum: 5ef98bf4451b297ed3baaabd08228fdbbbe8d263efb0f24c8a47574b6e146e87
-- filename: kubernetes/manifests/observability/grafana/values.schema.json
-  checksum: 705ea61747485412b5f9c03b81f6fed9c136fb689ac13bea543c5ac9e37e1f69
+- filename: kubernetes/manifests/observability/grafana/dashboards/database/dashboard-postgresql-database.yaml
+  checksum: d0cf64843414c09649bf7bd2fc4d1af75d79b6092e0e5635fd6dd8f9e83c099a
+- filename: kubernetes/manifests/observability/grafana/dashboards/kubernetes/dashboard-k8s-pod-metrics.yaml
+  checksum: e4b59e05564307f765cea5e7b5b022e23ad7b46731bf7214f5fed0a6f2608c05
+- filename: kubernetes/manifests/observability/grafana/dashboards/kubernetes/dashboard-k8s-addons-trivy-operator.yaml
+  checksum: 041f880808e5a51d700f14659809e20b92b5f30745386175f6ece92b2664f11c
+- filename: kubernetes/manifests/observability/grafana/dashboards/database/dashboard-redis-overview.yaml
+  checksum: d441ea68323fb52d8056defc3cb70fb61a17db126b56577c045116f7237c02b7
+- filename: kubernetes/manifests/observability/grafana/dashboards/kubernetes/dashboard-k8s-views-global.yaml
+  checksum: c8b31fc947518d0db1324c755c5205cf47da4204ae7c6667c4466702ec1595e1
+- filename: kubernetes/manifests/observability/grafana/dashboards/kubernetes/dashboard-k8s-views-namespaces.yaml
+  checksum: 36da31de4fcec497944abf118228b6fd6d775f8b8a0f13855caa6b08c770d009
+- filename: kubernetes/manifests/network/traefik/values.schema.json
+  checksum: c33f8fbe2e19327b8b04187efdb78d826ace30ef23e70c4fe03f099acffb21c0
+- filename: kubernetes/manifests/observability/grafana/dashboards/kubernetes/dashboard-k8s-dashboard-en.yaml
+  checksum: 2d0764cd1f4a738e1bfb1dab0bef6cdec0363a186047eef926752dd6f2f810fd
 version: "1.0"
