@@ -2,20 +2,10 @@
 
 fileignoreconfig:
 
-- filename: kubernetes/manifests/observability/grafana/dashboards/database/dashboard-postgresql-database.yaml
-  checksum: d0cf64843414c09649bf7bd2fc4d1af75d79b6092e0e5635fd6dd8f9e83c099a
-- filename: kubernetes/manifests/observability/grafana/dashboards/kubernetes/dashboard-k8s-pod-metrics.yaml
-  checksum: e4b59e05564307f765cea5e7b5b022e23ad7b46731bf7214f5fed0a6f2608c05
-- filename: kubernetes/manifests/observability/grafana/dashboards/kubernetes/dashboard-k8s-addons-trivy-operator.yaml
-  checksum: 041f880808e5a51d700f14659809e20b92b5f30745386175f6ece92b2664f11c
-- filename: kubernetes/manifests/observability/grafana/dashboards/database/dashboard-redis-overview.yaml
-  checksum: d441ea68323fb52d8056defc3cb70fb61a17db126b56577c045116f7237c02b7
-- filename: kubernetes/manifests/observability/grafana/dashboards/kubernetes/dashboard-k8s-views-global.yaml
-  checksum: c8b31fc947518d0db1324c755c5205cf47da4204ae7c6667c4466702ec1595e1
-- filename: kubernetes/manifests/observability/grafana/dashboards/kubernetes/dashboard-k8s-views-namespaces.yaml
-  checksum: 36da31de4fcec497944abf118228b6fd6d775f8b8a0f13855caa6b08c770d009
-- filename: kubernetes/manifests/network/traefik/values.schema.json
-  checksum: c33f8fbe2e19327b8b04187efdb78d826ace30ef23e70c4fe03f099acffb21c0
-- filename: kubernetes/manifests/observability/grafana/dashboards/kubernetes/dashboard-k8s-dashboard-en.yaml
-  checksum: 2d0764cd1f4a738e1bfb1dab0bef6cdec0363a186047eef926752dd6f2f810fd
+- filename: kubernetes/manifests/observability/exporters/prometheus-jenkins-exporter/Chart.yaml
+  checksum: 7ab9f2d113602f719f2c3cad49dea8693a62b3f5ecd870d40f55ee751230cc0a
+- filename: kubernetes/manifests/observability/exporters/prometheus-jenkins-exporter/values.example.yaml
+  checksum: db54ca987dcb9abef4ceb4d72558c54a9df47b2b372144131aece0e2dbdc3c1b
+- filename: kubernetes/manifests/observability/exporters/prometheus-jenkins-exporter/values.yaml
+  checksum: ced9c8a4a260498260a895be3141b2d6a21cd83c102d0ad0a404a9aa0a94ae1f
 version: "1.0"
