@@ -2,14 +2,14 @@
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: grafana-dashboard-k8s-views-pods
+  name: grafana-dashboard-k8s-memory-namespace
   namespace: observability
   labels:
     grafana_dashboards: grafana_dashboards
   annotations:
     dashboard_folder: kubernetes
 data:
-  "dashboard-k8s-views-pods.json": |-
+  "dashboard-k8s-memory-namespace.json": |-
     {
       "__inputs": [
         {

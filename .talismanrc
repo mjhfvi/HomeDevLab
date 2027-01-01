@@ -2,10 +2,8 @@
 
 fileignoreconfig:
 
-- filename: kubernetes/manifests/backup/k8up/configurations/postgresql.yaml
-  checksum: e00dd89aa991b2bc9aef0d73a96fc540ffdcd002613abf01e16e1ed84d330228
-- filename: kubernetes/manifests/backup/k8up/configurations/pvc-to-nfs-backup.yaml
-  checksum: 1ab4c6cc8fe7c7e0594caec7c30ec1b7ec04c0d86174d0a20d994524960e1bf9
-- filename: kubernetes/manifests/backup/k8up/configurations/k8up.yaml
-  checksum: fb56e978b87c89033843486b93c613d332c7c947c77f2e0e6466941c692df25f
+- filename: kubernetes/manifests/observability/loki/values.yaml
+  checksum: a7c8a35188f4d8cd5d99aafb08e4250f4811861d4479dfb16143263e465131c5
+- filename: kubernetes/manifests/observability/loki/values.example.yaml
+  checksum: aad837851af5f4148204fa561f867363f9eab15c5d390b8216daf7c261570f11
 version: "1.0"
