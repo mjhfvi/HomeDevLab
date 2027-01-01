@@ -1,0 +1,17 @@
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: postgres-allow-same-namespace
+  namespace: database  # Replace with your PostgreSQL namespace
+spec:
+  podSelector:
+    matchLabels:
+      app: postgresql  # Replace with the actual labels on your PostgreSQL pods
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector: {}  # Empty selector matches all pods in the same namespace
+      ports:
+        - protocol: TCP
+          port: 5432
